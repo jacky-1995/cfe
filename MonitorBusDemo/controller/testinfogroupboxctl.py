@@ -2,6 +2,7 @@ import sys
 from PySide6.QtWidgets import QApplication
 from view.Ui_scrollgroupbox import *
 from controller import ascrollitemgroupboxctl, itemgroupboxctl
+from protocol.onephaseprotocol import PDUID
 from handler import confighandler as cfg
 
 
@@ -25,6 +26,12 @@ class TestInfoGroupBox(ascrollitemgroupboxctl.AScrollItemGroupBox):
         self.setTitle(
             QCoreApplication.translate("object",
                                        u"Test Information", None))
+
+    def poll_and_update_ui(self):
+        if not self._processor.stop_poll:
+            # poll parameters block 0-59 which includes PARM_TEST
+            if self._processor.pdu_set(PDUID.POLL_PARM_0_59):
+                self._ui_signal.emit()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

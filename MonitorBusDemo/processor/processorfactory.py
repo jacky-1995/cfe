@@ -1,5 +1,6 @@
 from handler import confighandler as cfg
 from handler import serialcmdhandler
+from handler import simserialhandler
 from protocol import onephaseprotocol,threephaseprotocol
 from processor import onephaseprocessor,threephaseprocessor
 
@@ -11,13 +12,20 @@ def get_processor():
     if _processor == None:
         if cfg.get_device_name() == cfg.DEVICE_1_1 or cfg.get_device_name(
         ) == cfg.DEVICE_AIO or cfg.get_device_name() == cfg.DEVICE_BR:
-            handler = serialcmdhandler.Handler()
+            # support SIM virtual port: set serial.port to "SIM" in settings
+            if cfg.get_serial_port() == "SIM":
+                handler = simserialhandler.Handler()
+            else:
+                handler = serialcmdhandler.Handler()
             protocol = onephaseprotocol.Protocol()
             _processor = onephaseprocessor.Processor(handler=handler,
                                                      protocol=protocol)
         elif cfg.get_device_name() == cfg.DEVICE_3_3 or cfg.get_device_name(
         ) == cfg.DEVICE_PCS:
-            handler = serialcmdhandler.Handler()
+            if cfg.get_serial_port() == "SIM":
+                handler = simserialhandler.Handler()
+            else:
+                handler = serialcmdhandler.Handler()
             protocol = threephaseprotocol.Protocol()
             _processor = threephaseprocessor.Processor(handler=handler,
                                                        protocol=protocol)
@@ -25,6 +33,19 @@ def get_processor():
     else:
         need_init = False
     if need_init or cfg.is_changed():
+        # If serial port changed to SIM, swap handler implementation so simulator is used.
+        try:
+            current_port = cfg.get_serial_port()
+            # swap to sim handler when requested
+            if current_port == "SIM":
+                if not isinstance(_processor.handler, simserialhandler.Handler):
+                    _processor.handler = simserialhandler.Handler()
+            else:
+                if isinstance(_processor.handler, simserialhandler.Handler):
+                    _processor.handler = serialcmdhandler.Handler()
+        except Exception:
+            # fallback: keep existing handler
+            pass
         _processor.handler.port = cfg.get_serial_port()
         _processor.handler.baudrate = cfg.get_serial_baudrate()
         _processor.handler.timeout_ms = cfg.get_cmd_timeout_ms()

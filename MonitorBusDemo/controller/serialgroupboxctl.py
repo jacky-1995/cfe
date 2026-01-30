@@ -11,6 +11,9 @@ class SerialBox(QGroupBox, Ui_SerialGroupBox):
         super().__init__()
         self.setupUi(self)
         ports = serialcmdhandler.get_ports()
+        # add virtual simulator port option
+        if "SIM" not in ports:
+            ports.insert(0, "SIM")
         self.comboBoxPort.addItems(ports)
         if cfg.get_serial_port() in ports:
             self.comboBoxPort.setCurrentText(cfg.get_serial_port())

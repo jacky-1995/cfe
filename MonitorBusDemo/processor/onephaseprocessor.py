@@ -548,8 +548,8 @@ class Processor(ainverterprocessor.Processor):
     def get_test_base_info(self, machine_type: str = cfg.get_device_name()):
         '''return: [ItemInfo]'''
         items = []
-        items.append(ItemInfo(PDUID.NULL, u"Test Info", type=VTYPE.TITLE))
-        items.append(ItemInfo(PDUID.NULL, u"SN"))
+        items.append(ItemInfo(PDUID.NULL, u"System Info", type=VTYPE.TITLE))
+        items.append(ItemInfo(PDUID.PARM_TEST, u"Model", is_dynamic=True))
         return items
 
     def get_power_flow_info(self):

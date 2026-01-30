@@ -22,6 +22,7 @@ LEN_CHIP_VER = 8
 
 
 class PDUID(Enum):
+    PARM_TEST = auto()
     POLL_PARM_0_59 = auto()
     POLL_PARM_60_119 = auto()
     POLL_PARM_120_179 = auto()
@@ -2261,6 +2262,11 @@ class Protocol(aprotocol.Protocol):
                               pos,
                               dic[sn],
                               PDUID.PARM_BASE_MODULE_LOW_2_CAPCITY,
+                              auto_add_pos=False)
+        pos = self._read_int8(buf,
+                              pos,
+                              dic[sn],
+                              PDUID.PARM_TEST,
                               auto_add_pos=False)
         pos = self._read_int8(buf, pos, dic[sn],
                               PDUID.PARM_BASE_MODULE_LOW_2_CAPCITY_FOR_SET)
