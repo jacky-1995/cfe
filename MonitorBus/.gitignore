@@ -1,0 +1,10 @@
+*.pyc
+~$*
+build/*
+dist/*
+ShineBusPlus.spec
+*.DS_Store
+node/node_modules
+*.csv
+
+

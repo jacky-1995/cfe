@@ -1,0 +1,155 @@
+{
+    "version": "1.0.8",
+    "system": {
+        "language": "English",
+        "log.file": "monitorbus-log.txt",
+        "log.file.tip": "File name or stdout",
+        "log.level": "ERROR",
+        "log.level.enum": "NOTSET,DEBUG,INFO,WARN,ERROR,CRITICAL",
+        "promptTimeoutSec": 5,
+        "adminToken": "6cc4fbcd7cf6c9b257457676aff88eb5363fac7f0965b32e963e30df209a91f3",
+        "superadminToken": ""
+    },
+    "device": {
+        "name": "BR",
+        "slaveId": 17,
+        "dtc": "AIO",
+        "bms": [
+            {
+                "id": 50,
+                "enabled": true
+            },
+            {
+                "id": 51,
+                "enabled": true
+            },
+            {
+                "id": 52,
+                "enabled": true
+            },
+            {
+                "id": 53,
+                "enabled": true
+            },
+            {
+                "id": 54,
+                "enabled": true
+            }
+        ],
+        "hbms": {
+            "config": {
+                "enabled": true
+            },
+            "bams": {
+                "enabled": true
+            },
+            "bcu": {
+                "enabled": true
+            },
+            "bmu": {
+                "enabled": true
+            }
+        },
+        "meter": [
+            {
+                "id": 1,
+                "enabled": true
+            },
+            {
+                "id": 2,
+                "enabled": true
+            },
+            {
+                "id": 3,
+                "enabled": true
+            },
+            {
+                "id": 4,
+                "enabled": true
+            },
+            {
+                "id": 5,
+                "enabled": true
+            },
+            {
+                "id": 6,
+                "enabled": true
+            },
+            {
+                "id": 7,
+                "enabled": true
+            },
+            {
+                "id": 8,
+                "enabled": true
+            }
+        ],
+        "parallel": [
+            {
+                "id": 176,
+                "enabled": true
+            },
+            {
+                "id": 177,
+                "enabled": true
+            },
+            {
+                "id": 178,
+                "enabled": true
+            },
+            {
+                "id": 179,
+                "enabled": false
+            },
+            {
+                "id": 180,
+                "enabled": false
+            },
+            {
+                "id": 181,
+                "enabled": false
+            }
+        ],
+        "lbms": [
+            {
+                "id": 49,
+                "enabled": true
+            }
+        ],
+        "bdc1": {
+            "enabled": true
+        },
+        "bdc2": {
+            "enabled": true
+        },
+        "bdc3": {
+            "enabled": true
+        },
+        "bdc4": {
+            "enabled": true
+        },
+        "bdc5": {
+            "enabled": true
+        },
+        "bdc6": {
+            "enabled": true
+        },
+        "cmdMinMs": 200,
+        "cmdTimeoutMs": 3000
+    },
+    "serial": {
+        "port": "COM1",
+        "baudrate": 115200
+    },
+    "ui": {
+        "refrashMs": 500
+    },
+    "dataLog": {
+        "enabled": true,
+        "minIntervalS": 3
+    },
+    "bdcLog": {
+        "enabled": false,
+        "minIntervalS": 3
+    }
+}
