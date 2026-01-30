@@ -340,6 +340,16 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.verticalLayoutLeft.addWidget(self._real_base)
         self.verticalLayoutRight.addWidget(self._power_flow)
 
+    def _setup_user_tab(self):
+        try:
+            # import locally to avoid circular imports during module import
+            from controller.userdataviewctl import UserDataView
+            widget = UserDataView(self._processor)
+            self.tabWidget.addTab(widget, "用户数据")
+        except Exception:
+            # don't break startup if user tab fails
+            pass
+
     def _add_bms_tab(self, id):
         item = bmsinfogroupboxctl.BmsInfoGroupBox(self._processor, id)
         self.tabWidget.addTab(item, "")
@@ -557,6 +567,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def _setup_body(self):
         self.tabWidget.currentChanged.connect(self._on_tab_changed)
         self._setup_home_tab()
+        self._setup_user_tab()
         self._setup_lbms_tab()
         self._setup_bms_tab()
         self._setup_parallel_tab()
