@@ -545,10 +545,12 @@ class Processor(ainverterprocessor.Processor):
         # items.append(ItemInfo(PDUID.NULL, "", type=VTYPE.TITLE))
         return items
 
+    # 生成测试页面的组件
     def get_test_base_info(self, machine_type: str = cfg.get_device_name()):
         '''return: [ItemInfo]'''
         items = []
-        items.append(ItemInfo(PDUID.NULL, u"System Info", type=VTYPE.TITLE))
+        items.append(ItemInfo(PDUID.NULL, u"Test Info", type=VTYPE.TITLE))
+        items.append(ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_SAFETY, u"随便写写"))
         items.append(ItemInfo(PDUID.PARM_TEST, u"Model", is_dynamic=True))
         return items
 

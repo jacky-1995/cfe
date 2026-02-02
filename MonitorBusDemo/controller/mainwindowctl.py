@@ -146,7 +146,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             self._is_real_ready = False
             # 更新主页各个模块
             self._real_base.update_ui()
-            self._test.update_ui()
             self._power_flow.update_ui()
             # 更新告警区域
             self._update_alarm()
@@ -155,7 +154,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         # 把所有模块恢复到默认显示状态（清空/重置）
         self._is_real_ready = False
         self._real_base.to_default()
-        self._test.to_default()
         self._power_flow.to_default()
         self._alarm_box.to_default()
         self._frame_sb_tx_rx.to_default()
@@ -457,7 +455,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
 
     def _restrslate_home_tab(self):
         self._real_base.retranslate_ui()
-        self._test.retranslate_ui()
         self._power_flow.retranslate_ui()
         self._alarm_box.retranslate_ui()
 

@@ -423,11 +423,6 @@ class Protocol(opt.Protocol):
                     lambda *args: self._cmd_format_read_input(
                         self.slave_id, 0, 60), self._read_input_0_59_paraser),
                 Cmd(
-                    opt.PDUID.POLL_REAL_HBMS_BCU_60_119, CmdType.POLL_REAL_IF_NEED,
-                    lambda *args: self._cmd_format_read_input(
-                        args[0], args[1], 60),
-                    self._read_input_hbms_bcu_60_119_paraser),
-                Cmd(
                     opt.PDUID.POLL_REAL_400_419, CmdType.POLL_REAL,
                     lambda *args: self._cmd_format_read_input(
                         self.slave_id, 400, 20), self._read_input_400_419_paraser),
