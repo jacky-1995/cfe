@@ -1,3 +1,0 @@
-pyside6
-PySide6
-# add other dependencies as needed
