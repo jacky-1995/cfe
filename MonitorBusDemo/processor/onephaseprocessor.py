@@ -550,8 +550,8 @@ class Processor(ainverterprocessor.Processor):
         '''return: [ItemInfo]'''
         items = []
         items.append(ItemInfo(PDUID.NULL, u"Test Info", type=VTYPE.TITLE))
-        items.append(ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_SAFETY, u"随便写写"))
-        items.append(ItemInfo(PDUID.PARM_TEST, u"Model", is_dynamic=True))
+        # items.append(ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_SAFETY, u"随便写写"))
+        items.append(ItemInfo(PDUID.PARM_TEST, u"随便写写", is_dynamic=True))
         return items
 
     def get_power_flow_info(self):

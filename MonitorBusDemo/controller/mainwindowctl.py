@@ -625,6 +625,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                 pass
         self._frame_sb_alarm.update_ui(fault_count, warn_count)
         if self._alarm_box.isVisible():
+            print(alarms)
             self._alarm_box.update_ui(alarms)
 
     def _on_action_admin(self):

@@ -968,6 +968,7 @@ class Protocol(aprotocol.Protocol):
         if not self._cmd_dic:
             cmd_list = (
                 # holding
+                # flow
                 Cmd(
 
                     
@@ -975,67 +976,30 @@ class Protocol(aprotocol.Protocol):
                     lambda *args: self._cmd_format_read_holding(
                         self.slave_id, 0, 60),
                     self._read_holding_0_59_paraser),
-                Cmd(
-                    PDUID.POLL_PARM_60_119, CmdType.POLL_PARM,
-                    lambda *args: self._cmd_format_read_holding(
-                        self.slave_id, 60, 60),
-                    self._read_holding_60_119_paraser),
-                Cmd(
-
-                    PDUID.POLL_PARM_120_179, CmdType.POLL_PARM,
-                    lambda *args: self._cmd_format_read_holding(
-                        self.slave_id, 120, 60),
-                    self._read_holding_120_179_paraser),
-                Cmd(
-                    PDUID.POLL_PARM_180_239, CmdType.POLL_PARM,
-                    lambda *args: self._cmd_format_read_holding(
-                        self.slave_id, 180, 60),
-                    self._read_holding_180_239_paraser),
-                Cmd(
-                    PDUID.POLL_PARM_240_299, CmdType.POLL_PARM,
-                    lambda *args: self._cmd_format_read_holding(
-                        self.slave_id, 240, 60),
-                    self._read_holding_240_299_paraser),
-                Cmd(
-                    PDUID.POLL_PARM_300_359, CmdType.POLL_PARM,
-                    lambda *args: self._cmd_format_read_holding(
-                        self.slave_id, 300, 60),
-                    self._read_holding_300_359_paraser),
-                Cmd(
-                    PDUID.POLL_PARM_4097_4139, CmdType.POLL_PARM,
-                    lambda *args: self._cmd_format_read_holding(
-                        self.slave_id, 4097, 43),
-                    self._read_holding_4097_4146_paraser),
-                Cmd(
-                    PDUID.POLL_PARM_4140_4146, CmdType.POLL_PARM,
-                    lambda *args: self._cmd_format_read_holding(
-                        self.slave_id, 4140, 7),
-                    self._read_holding_4140_4146_paraser),
-                Cmd(
-                    PDUID.POLL_PARM_4380_4385, CmdType.POLL_PARM,
-                    lambda *args: self._cmd_format_read_holding(
-                        self.slave_id, 4380, 6),
-                    self._read_holding_4380_4385_paraser),
                 # input
                 Cmd(
                     PDUID.POLL_REAL_0_59, CmdType.POLL_REAL,
                     lambda *args: self._cmd_format_read_input(
                         self.slave_id, 0, 60), self._read_input_0_59_paraser),
-                Cmd(
-                    PDUID.POLL_REAL_180_239, CmdType.POLL_REAL,
-                    lambda *args: self._cmd_format_read_input(
-                        self.slave_id, 180, 60),
-                    self._read_input_180_239_paraser),
-                Cmd(
-                    PDUID.POLL_REAL_400_419, CmdType.POLL_REAL,
-                    lambda *args: self._cmd_format_read_input(
-                        self.slave_id, 400, 20), self._read_input_400_419_paraser))        
+                        )
+                # input  
             self._cmd_dic = {cmd.id: cmd for cmd in cmd_list}
-        return self._cmd_dic   
+            self.add_active_call_cmd()
+        return self._cmd_dic  
     
+    # 除了主页外其他tab的cmd
     def add_active_call_cmd(self):
         # input
         cmd_list = (
+            # 测试用的
+            Cmd(
+            PDUID.POLL_PARM_0_59, CmdType.POLL_PARM_NEED,
+            lambda *args: self._cmd_format_read_holding(
+                self.slave_id, 0, 60),
+            self._read_test_0_59_paraser),
+            Cmd(PDUID.POLL_REAL_METER2_68, CmdType.POLL_REAL_IF_NEED,
+                lambda *args: self._cmd_format_read_input(args[0], 68, 1),
+                self._read_power_meter2_68_paraser),
             Cmd(PDUID.POLL_REAL_METER2_68, CmdType.POLL_REAL_IF_NEED,
                 lambda *args: self._cmd_format_read_input(args[0], 68, 1),
                 self._read_power_meter2_68_paraser),
@@ -2270,6 +2234,19 @@ class Protocol(aprotocol.Protocol):
             logging.error(e)
         pos += len
         return pos
+    
+    def _read_test_0_59_paraser(self, buf: bytes, *args):
+        sn, buf = self._cmd_parasing_read_holding(buf)
+        dic = args[0]
+        if not sn in dic:
+            dic[sn] = {}
+        pos = 0
+        pos = self._read_int16(buf,
+                               pos,
+                               dic[sn],
+                               PDUID.PARM_TEST,
+                               signed=False)
+        return True
 
     def _read_holding_0_59_paraser(self, buf: bytes, *args):
         sn, buf = self._cmd_parasing_read_holding(buf)
@@ -2321,11 +2298,6 @@ class Protocol(aprotocol.Protocol):
                               pos,
                               dic[sn],
                               PDUID.PARM_BASE_MODULE_LOW_2_CAPCITY,
-                              auto_add_pos=False)
-        pos = self._read_int8(buf,
-                              pos,
-                              dic[sn],
-                              PDUID.PARM_TEST,
                               auto_add_pos=False)
         pos = self._read_int8(buf, pos, dic[sn],
                               PDUID.PARM_BASE_MODULE_LOW_2_CAPCITY_FOR_SET)
