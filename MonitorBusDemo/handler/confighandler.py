@@ -2,7 +2,7 @@ from handler import jsonhandler
 from util import crypt
 # modify before release
 SW_VERSION = "1.1.4"
-SW_BUILT_TIME = '2025-01-14 10:42:54'
+SW_BUILT_TIME = '2026-02-04 17:12:45'
 CFG_VERSION = "1.0.8"
 
 KEY_CFG_VERSION = "version"
@@ -197,7 +197,7 @@ def is_changed():
 
 
 def get_languages():
-    return [LANGUAGE_EN]
+    return [LANGUAGE_EN,LANGUAGE_CN]
 
 
 def get_devices():

@@ -1,5 +1,5 @@
 import logging
-import sys
+import sys,os
 import threading
 from PySide6.QtWidgets import QApplication, QMainWindow, QLabel, QDialog ,QTabWidget
 from PySide6.QtCore import Signal
@@ -766,12 +766,19 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def _install_translator(self):
         app = QApplication.instance()
         self.translator = QtCore.QTranslator()
+        current_dir=os.path.dirname(os.path.abspath(__file__))
+        # 获取项目根目录（MonitorBusDemo）
+        project_root=os.path.dirname(current_dir)
+        # 根据语言选择翻译文件，拼接「脚本目录 + 翻译文件名」的绝对路径
         if cfg.get_language() == cfg.LANGUAGE_CN:
-            self.translator.load('zh_CN')
+            # 拼接中文翻译文件绝对路径（假设文件是 zh_CN.qm，与脚本同目录）
+            trans_file = os.path.join(project_root, "zh_CN.qm")
         else:
-            self.translator.load('en')
+            # 拼接英文翻译文件绝对路径（假设文件是 en.qm，与脚本同目录）
+            trans_file = os.path.join(project_root, "en")
+        # 加载拼接后的绝对路径翻译文件
+        self.translator.load(trans_file)
         app.installTranslator(self.translator)
-
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

@@ -1,0 +1,40 @@
+# macOS
+.DS_Store
+
+# Python cache / build
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.log
+*.sqlite3
+build/
+dist/
+*.egg-info/
+.Python
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# IDE / editor
+.vscode/
+.idea/
+.history/
+.pytest_cache/
+
+# Cursor / project metadata
+.cursor/
+terminals/
+
+# Jupyter / notebooks
+.ipynb_checkpoints/
+
+# OS / misc
+Thumbs.db
+ehthumbs.db
+
+# Python
+*.spec
