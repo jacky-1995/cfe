@@ -212,9 +212,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         #self.actionCalibration.setVisible(False)
         self.actionCombine_Setting.setVisible(False)
         # admin
-        if not cfg.is_admin_token():
-            self.actionDebug.setVisible(False)
-            self.actionChip_Debug.setVisible(False)
+        # if not cfg.is_admin_token():
+        #     self.actionDebug.setVisible(False)
+        #     self.actionChip_Debug.setVisible(False)
         self.actionConnect.triggered.connect(
             lambda: connectdialogctl.ConnectDialog().exec())
         self.actionExit.triggered.connect(self.close)
@@ -275,8 +275,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.actionBdcLog.triggered.connect(self._on_action_bdc_log)
         self.actionAbout.triggered.connect(
             lambda: aboutdialogctl.AboutDialog().exec())
-        # self.actionDebug.triggered.connect(
-        #     lambda: debugdialogctl.DebugDialog(self._processor).exec())
+        self.actionDebug.triggered.connect(
+            lambda: debugdialogctl.DebugDialog(self._processor).exec())
         self.actionDebug.triggered.connect(self._on_action_debug)
         self.actionChip_Debug.triggered.connect(self._on_action_chip_debug)
 

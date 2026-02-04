@@ -5,3 +5,4 @@ from handler import confighandler as cfg
 cfg.init()
 log.init(cfg)
 globalcontroller.run()
+

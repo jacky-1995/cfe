@@ -688,6 +688,7 @@ class Processor(ainverterprocessor.Processor):
             self._t_b_p = '-%'
             flow.text_battery_percent = "{}%".format(
                 self.pdu_get(PDUID.REAL_BASE_BAT_PERCENT_59))
+            PARM_BASE_MODULE_LOW_2_CAPCITY
         except Exception as e:
             logging.exception(e)
         return flow
