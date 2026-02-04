@@ -1,8 +1,3 @@
-"""
-mainwindowctl_copy.py
-复制自 mainwindowctl.py，并在关键位置添加了中文注释，便于阅读与维护。
-不改变原有逻辑，仅增加说明性注释。
-"""
 import logging
 import sys
 import threading
@@ -25,9 +20,7 @@ from processor import processorfactory
 from functools import partial
 import time
 from pattern.aobserve import Observer
-from protocol.onephaseprotocol import PDUID
 
-# 常量：一些界面字符串前缀
 MEDIUM_DEVICE_HEIGHT = 800
 PREFIX_TITLE_BMS = u"BMS"
 PREFIX_TITLE_METER = u"Meter"
@@ -37,20 +30,13 @@ PREFIX_TITLE_LBMS = u"L_BMS"
 
 
 class MainWindow(QMainWindow, Ui_MainWindow, Observer):
-    """主窗口控制器（UI 层）
-
-    责任：初始化界面、连接菜单/事件、调度 `processor` 运行、接收观察者通知并刷新 UI。
-    注意：继承自 `Observer` 用于接收 `processor` 的数据准备就绪回调。
-    """
     _ui_signal = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        # 初始化内部状态与 widget 容器
         self._devices_actions = []
         self._language_actions = []
         self._real_base = None
-        self._test = None
         self._bms_widgets = {}
         self._parallel_bdc_widgets = {}
         self._parallel_widgets = {}
@@ -74,26 +60,22 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._debug_dialog = None
         self._chip_debug_dialog = None
         self._is_real_ready = False
-        # 初始化处理器并注册为观察者
         processorfactory.reset()
         self._processor = processorfactory.get_processor()
         self._processor.register_observer(self)
         self.setup_ui()
 
     def setup_ui(self):
-        """完成界面构建、菜单、状态栏、图标等初始化并连接信号。"""
         self._install_translator()
         self.setupUi(self)
         self._setup_menu()
         self._setup_body()
         self._setup_status_bar()
         self._setup_icon()
-        # 信号用于在后台线程触发主线程 UI 刷新
         self._ui_signal.connect(self.update_ui)
         self.retranslate_ui()
 
     def retranslate_ui(self):
-        # 重新翻译界面文本（支持多语言切换）
         self.retranslateUi(self)
         self._retranslate_devices_menu()
         self._retranslate_language_menu()
@@ -113,7 +95,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             self._debug_dialog.retranslate_ui()
 
     def closeEvent(self, event):
-        # 处理窗口关闭：如果未标记重启则退出程序
         super(QMainWindow, self).closeEvent(event)
         if self._restart_flag:
             self._restart_flag = False
@@ -121,7 +102,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             sys.exit(0)
 
     def resizeEvent(self, event):
-        # 根据窗口高度调整 alarm box 的显示位置
         if self.height() > MEDIUM_DEVICE_HEIGHT:
             self.verticalLayoutRight.addWidget(self._alarm_box)
             self._alarm_box.setVisible(True)
@@ -134,24 +114,21 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         super().resizeEvent(event)
 
     def update_observer(self, *args):
-        # Observer 回调：处理器通知数据已准备好，设置标记以在下一次 UI 刷新读取
         self._is_real_ready = True
 
     def update_ui(self):
-        """主 UI 刷新入口，由后台线程周期性触发。"""
-        # 更新 tx/rx 指示
+        # tx rx status
         self._update_tx_rx()
         if self._is_real_ready:
-            # 仅在处理器发出准备好信号时刷新真实数据相关控件
             self._is_real_ready = False
-            # 更新主页各个模块
+            # real data
             self._real_base.update_ui()
+            # power flow
             self._power_flow.update_ui()
-            # 更新告警区域
+            # alarm
             self._update_alarm()
 
     def to_default(self):
-        # 把所有模块恢复到默认显示状态（清空/重置）
         self._is_real_ready = False
         self._real_base.to_default()
         self._power_flow.to_default()
@@ -182,37 +159,40 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             self._lbms_widgets[id].to_default()
 
     def dtc_type(self):
-        # 根据处理器提供的 dtc 名称更新配置
         if self._processor.get_inv_dtc() !=None and self._processor.get_inv_dtc() != cfg.get_dtc_name():
             cfg.set_dtc_name(self._processor.get_inv_dtc())
             cfg.save()
 
     def run(self):
-        """后台主循环：控制 UI 刷新节奏并在非主页时触发各页的轮询/更新逻辑。"""
         self.dtc_type()
         pre_time = time.time()
         while self._is_running:
             try:
-                # 根据配置控制刷新频率与节省 CPU 的短暂睡眠
                 if not self._current_tab_changed and pre_time + 0.001 * cfg.get_ui_refrash_ms(
                 ) >= time.time():
                     time.sleep(0.01)
                 else:
                     self._current_tab_changed = False
                     pre_time = time.time()
-                    # 如果当前不是主页，则调用选中 Tab 的 poll_and_update_ui
+                    # reach timeout
                     current_tab = self.tabWidget.currentWidget()
                     if current_tab != self.tabHome:
                         if "parallel_tab" in current_tab.objectName():
                             internal_tab = self.tabWidget.currentWidget().currentWidget()
                             internal_tab.poll_and_update_ui(current_tab.currentIndex())
+                            # internal_tab.poll_and_update_ui(0)
+                            # internal_tab.poll_and_update_ui(1)
+                            # internal_tab.poll_and_update_ui(2)
+                            # internal_tab.poll_and_update_ui(3)
+                            # internal_tab.poll_and_update_ui(4)
+                            # internal_tab.poll_and_update_ui(5)
+                            # internal_tab.poll_and_update_ui(6)
                         else:
                             current_tab.poll_and_update_ui()
-                    # 始终刷新主页视图
+                    # always update home page
                     self._ui_signal.emit()
                     time.sleep(0.01)
                     self.dtc_type()
-                    # 额外的 meter power 轮询
                     if self._processor.get_meter2_en_id():
                         self._processor.poll_meter2_power()
                     if self._processor.get_meter3_en_id():
@@ -221,16 +201,17 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                 logging.exception(e)
 
     def _setup_menu(self):
-        # 构建并连接所有菜单项
         self._setup_devices_menu()
         self._setup_lbms_menu()
         self._setup_bms_menu()
         self._setup_parallel_menu()
         self._setup_meter_menu()
         self._setup_language_menu()
-        # 初始化菜单可见性与回调
+        # set visible
         self.actionStop.setVisible(False)
+        #self.actionCalibration.setVisible(False)
         self.actionCombine_Setting.setVisible(False)
+        # admin
         if not cfg.is_admin_token():
             self.actionDebug.setVisible(False)
             self.actionChip_Debug.setVisible(False)
@@ -294,11 +275,12 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.actionBdcLog.triggered.connect(self._on_action_bdc_log)
         self.actionAbout.triggered.connect(
             lambda: aboutdialogctl.AboutDialog().exec())
+        # self.actionDebug.triggered.connect(
+        #     lambda: debugdialogctl.DebugDialog(self._processor).exec())
         self.actionDebug.triggered.connect(self._on_action_debug)
         self.actionChip_Debug.triggered.connect(self._on_action_chip_debug)
 
     def _setup_devices_menu(self):
-        # 构建设备选择菜单项
         for dev in cfg.get_devices():
             action = QAction(self)
             action.triggered.connect(partial(self._on_action_devices, dev))
@@ -350,7 +332,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             self.menuLanguage.addAction(action)
 
     def _setup_home_tab(self):
-        # 构建主页上的子模块并放入布局
         self._real_base = baseinfogroupboxctl.BaseInfoGroupBox(self._processor)
         self._power_flow = flowgroupboxctl.FlowGroupBox(self._processor)
         self._alarm_box = alarmgroupboxctl.AlarmGroupbox(self._processor)
@@ -364,15 +345,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._test = testinfogroupboxctl.TestInfoGroupBox(self._processor)
         test_info_box = testinfogroupboxctl.TestInfoGroupBox(self._processor)
         self.tabWidget.addTab(test_info_box, "测试信息")
-
-    def _setup_user_tab(self):
-        # 动态加载用户自定义页面，容错处理避免影响主界面启动
-        try:
-            from controller.userdataviewctl import UserDataView
-            widget = UserDataView(self._processor)
-            self.tabWidget.addTab(widget, "用户数据")
-        except Exception:
-            pass
 
     def _add_bms_tab(self, id):
         item = bmsinfogroupboxctl.BmsInfoGroupBox(self._processor, id)
@@ -393,12 +365,12 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._meter_widgets[id] = item
 
     def _add_parallel_tab(self, id):
-        # 并联系统使用内嵌的 QTabWidget 管理多个子页
         internalTabWidget = QTabWidget(self)
         self.tabWidget.addTab(internalTabWidget, "")
         self._set_tab_title(id, internalTabWidget, PREFIX_TITLE_PARALLEL)
         item = parallelgroupboxctl.ParallelGroupBox(self._processor, id)
         internalTabWidget.addTab(item, PREFIX_TITLE_PARALLEL)
+        #self._set_internal_tab_title(id, item, PREFIX_TITLE_PARALLEL)
         self._parallel_bdc_widgets[id] = internalTabWidget
         self._parallel_widgets[id] = item
         tabbdc1 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
@@ -419,6 +391,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._bdc4_widgets[id] = tabbdc4
         self._bdc5_widgets[id] = tabbdc5
         self._bdc6_widgets[id] = tabbdc6
+        # self._set_internal_tab_title(id, tabbdc1, "BDC1")
+        # self._set_internal_tab_title(id, tabbdc2, "BDC2")
+        # self._set_internal_tab_title(id, tabbdc3, "BDC3")
         internalTabWidget.setObjectName(f"parallel_tab_{id}")
 
     def _setup_bms_tab(self):
@@ -459,7 +434,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._alarm_box.retranslate_ui()
 
     def _set_tab_title(self, id, widget, prefix='', index=None):
-        # 设置 Tab 标题，id 可以是 int 或字符串
         if isinstance(id, int):
             title = "{}{}-{}".format(
                 QCoreApplication.translate("object", prefix, None),
@@ -469,11 +443,13 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.tabWidget.setTabText(self.tabWidget.indexOf(widget), title)
 
     def _set_internal_tab_title(self, id, widget, prefix='', index=None):
-        # 预留：内部 Tab 的标题设置（当前不启用）
         if isinstance(id, int):
             title = "{}{}-{}".format(
                 QCoreApplication.translate("object", prefix, None),
                 index if index != None else '', trans.int_to_0xXX(id))
+        else:
+            title = QCoreApplication.translate("object", id, None)
+        # self.internalTabWidget.setTabText(self.internalTabWidget.indexOf(widget), title)
 
     def _retranslate_bms_tab(self):
         i = 1
@@ -552,7 +528,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             i += 1
 
     def _setup_icon(self):
-        # 给菜单项附加图标，增强可识别性
         self.actionConnect.setIcon(qta.icon('msc.debug-disconnect'))
         self.actionStart.setIcon(qta.icon('mdi.play-circle-outline'))
         self.actionStop.setIcon(qta.icon('ri.stop-circle-line'))
@@ -574,13 +549,10 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.actionAbout.setIcon(qta.icon('ri.information-line'))
 
     def _setup_status_bar(self):
-        # 状态栏左侧显示设备名
+        # left
         self._label_sb_device = QLabel(self.statusBar)
         self.statusBar.addWidget(self._label_sb_device)
-        # 增加一个虚拟/演示字段显示标签（用于 demo 或额外信息）
-        self._label_virtual_sn = QLabel(self.statusBar)
-        self.statusBar.addWidget(self._label_virtual_sn)
-        # 右侧永久显示 tx/rx 与 alarm 状态控件
+        # right
         self._frame_sb_tx_rx = txrxstatusframectl.TxRxStatus(
             on_reset_click=self._on_rx_tx_reset_click)
         self.statusBar.addPermanentWidget(self._frame_sb_tx_rx)
@@ -589,30 +561,19 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.statusBar.addPermanentWidget(self._frame_sb_alarm)
 
     def _setup_body(self):
-        # 连接 Tab 变化信号并初始化各 Tab 内容
         self.tabWidget.currentChanged.connect(self._on_tab_changed)
         self._setup_home_tab()
         self._setup_test_tab()
-        # self._setup_user_tab()
         self._setup_lbms_tab()
         self._setup_bms_tab()
         self._setup_parallel_tab()
         self._setup_meter_tab()
 
     def _update_tx_rx(self):
-        # 更新 tx/rx 指示并把虚拟 SN 字段从处理器取出显示
         self._frame_sb_tx_rx.update_ui(self._processor.tx_count,
                                        self._processor.rx_count)
-        try:
-            val = self._processor.pdu_get(PDUID.VIRTUAL_SN)
-            if val is None:
-                val = ''
-            self._label_virtual_sn.setText(str(val))
-        except Exception:
-            pass
 
     def _update_alarm(self):
-        # 从处理器取告警列表并统计显示
         alarms = self._processor.get_alarm_info()
         fault_count = 0
         warn_count = 0
@@ -625,11 +586,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                 pass
         self._frame_sb_alarm.update_ui(fault_count, warn_count)
         if self._alarm_box.isVisible():
-            print(alarms)
             self._alarm_box.update_ui(alarms)
 
     def _on_action_admin(self):
-        # 管理员模式切换，成功登录后重启程序以应用权限变更
         if QDialog.Accepted == admindialogctl.AdminDialog().exec():
             cfg.set_admin_token(self.actionAdmin_Mode.isChecked())
             cfg.save()
@@ -659,14 +618,12 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._chip_debug_dialog.show()
 
     def _on_tab_changed(self):
-        # 标记 tab 发生变化以便下一轮刷新能及时响应
         self._current_tab_changed = True
 
     def _on_alarm_click(self):
         alarmdialogctl.AlarmDialog(self._processor).exec()
 
     def _on_rx_tx_reset_click(self):
-        # 重置计数器并刷新 UI
         self._processor.clear_tx_rx_count()
         self._ui_signal.emit()
 
@@ -723,12 +680,13 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def _on_action_data_log(self):
         cfg.set_data_log_enabled(self.actionDataLog.isChecked())
         cfg.save()
-        # 生效到正在运行的 processor
+        # active even processor is running
         self._processor.data_log_enabled = cfg.is_data_log_enabled()
 
     def _on_action_bdc_log(self):
         cfg.set_bdc_log_enabled(self.actionBdcLog.isChecked())
         cfg.save()
+        # active even processor is running
         self._processor.bdc_log_enabled = cfg.is_bdc_log_enabled()
 
     def _on_action_bdc1(self):
@@ -767,9 +725,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._install_translator()
         self.retranslate_ui()
 
-    # 主页面开始监控的按钮方法
     def _on_action_start(self):
-        # 启动处理器并启动后台线程循环
         try:
             self._processor = processorfactory.get_processor()
             self._processor.start()
@@ -791,13 +747,13 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                                      None).format(cfg.get_serial_port()))
 
     def _on_action_stop(self):
-        # 停止处理器并等待线程结束
         try:
             self._processor.stop()
             self._is_running = False
             while self._thread.is_alive():
                 QCoreApplication.processEvents()
                 time.sleep(0.1)
+            # self.to_default()
             self.actionConnect.setDisabled(False)
             self.menuDevices.setDisabled(False)
             self.menuView.setDisabled(False)
@@ -808,7 +764,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             resultdialogctl.show(False)
 
     def _install_translator(self):
-        # 安装 Qt 翻译器以实现多语言
         app = QApplication.instance()
         self.translator = QtCore.QTranslator()
         if cfg.get_language() == cfg.LANGUAGE_CN:

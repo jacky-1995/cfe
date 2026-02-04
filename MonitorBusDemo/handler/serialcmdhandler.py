@@ -81,7 +81,7 @@ class Handler(acmdhandler.Handler):
                     if count > 0:
                         rev += self._handler.read(count)
                         status, rev = self.rev_check_func(rev, cmd)
-                        status = aprotocol.CMD_EXEC_STATUS.OK
+                        status =aprotocol.CMD_EXEC_STATUS.OK
                         if status != aprotocol.CMD_EXEC_STATUS.WAITING:
                             # logging.debug(
                             #     '[{}] RX: '.format(self._handler.port) +

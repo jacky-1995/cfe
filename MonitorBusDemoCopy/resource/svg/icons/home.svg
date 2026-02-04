@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   id="base_diagram"
+   data-name="base diagram"
+   viewBox="-30 0 688 896.98"
+   version="1.1"
+   sodipodi:docname="home.svg"
+   inkscape:version="1.1.2 (b8e25be8, 2022-02-05)"
+   inkscape:export-filename="/Users/bert/Documents/project/workspace-python/ShineBusPlus/resource/flow/h-o.png"
+   inkscape:export-xdpi="45.3736"
+   inkscape:export-ydpi="45.3736"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview3628"
+     pagecolor="#505050"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:pageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     showgrid="false"
+     inkscape:zoom="2.1017012"
+     inkscape:cx="263.35808"
+     inkscape:cy="313.55551"
+     inkscape:window-width="1440"
+     inkscape:window-height="768"
+     inkscape:window-x="0"
+     inkscape:window-y="25"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g10299" />
+  <defs
+     id="defs3619">
+    <style
+       id="style3617">.cls-1{fill:#fff;}.cls-2{fill:#4fbba9;}</style>
+    <filter
+       inkscape:label="Blur Double"
+       inkscape:menu="Blurs"
+       inkscape:menu-tooltip="Overlays two copies with different blur amounts and modifiable blend and composite"
+       style="color-interpolation-filters:sRGB;"
+       id="filter3810"
+       x="-0.084453539"
+       y="-0.084332332"
+       width="1.1689071"
+       height="1.1686647">
+      <feGaussianBlur
+         stdDeviation="5"
+         result="fbSourceGraphic"
+         id="feGaussianBlur3802" />
+      <feGaussianBlur
+         stdDeviation="0.01"
+         in="SourceGraphic"
+         result="result1"
+         id="feGaussianBlur3804" />
+      <feComposite
+         in2="result1"
+         operator="arithmetic"
+         in="fbSourceGraphic"
+         k2="0.5"
+         k3="0.5"
+         result="result2"
+         id="feComposite3806" />
+      <feBlend
+         in2="fbSourceGraphic"
+         mode="normal"
+         result="result3"
+         id="feBlend3808" />
+    </filter>
+  </defs>
+  <g
+     id="g10299"
+     inkscape:label="home">
+    <g
+       id="g3902"
+       inkscape:label="h-a"
+       style="display:inline">
+      <path
+         id="e0wLMejDGbJ12-7"
+         class="cls-2"
+         d="M 358,295.51 A 71.61,71.61 0 0 0 276.69,413.4 c 32.42,22.27 76.91,13.94 99.36,-18.62 A 71.25,71.25 0 0 0 358,295.51 Z m -4.69,6.8 a 63.35,63.35 0 1 1 -87.9,16.46 63,63 0 0 1 87.9,-16.46 z"
+         style="display:none;fill:#4fbba9;filter:url(#filter3810)"
+         inkscape:label="grow" />
+      <ellipse
+         id="e0wLMejDGbJ8"
+         class="cls-1"
+         cx="316.34308"
+         cy="354.0882"
+         rx="68.913071"
+         ry="68.778191"
+         style="display:inline;stroke-width:0.963415"
+         inkscape:label="white" />
+      <g
+         id="g3778"
+         inkscape:label="home"
+         transform="matrix(0.91336055,0,0,0.91336055,28.393412,15.580096)"
+         style="display:none">
+        <path
+           id="e0wLMejDGbJ9"
+           class="cls-2"
+           d="m 316.8,331.54 -25.67,33.71 a 5.26,5.26 0 1 1 -8.48,-6.22 l 29.54,-38.73 a 4.9,4.9 0 0 1 4.61,-1.92 5.31,5.31 0 0 1 4.84,1.92 l 29.3,38.7 a 5,5 0 0 1 -1,7.41 5.47,5.47 0 0 1 -7.51,-1.19 z"
+           style="display:inline" />
+        <path
+           id="e0wLMejDGbJ10"
+           class="cls-2"
+           d="m 344.68,327.23 v 20 l -11.83,-15.1 v -4.89 z"
+           style="display:inline" />
+        <path
+           id="e0wLMejDGbJ11"
+           class="cls-2"
+           d="m 316.19,358.93 -3.12,-3.35 V 357 a 9.8,9.8 0 0 0 -7,9.35 3.56,3.56 0 0 0 0.24,1.68 l 3.61,-1.92 a 6.24,6.24 0 0 1 3.12,-5.27 v 1.44 z m 7.22,10.07 4.32,-1.68 -1.44,-0.48 v -0.48 a 10.08,10.08 0 0 0 -7,-9.35 v 3.84 a 6.93,6.93 0 0 1 3.13,4.55 l -1.21,-0.48 z m 14.9,-1.68 v 15.33 H 295.52 V 367.32 L 316.44,339 h 1 z m -24,3.83 -4.56,-0.72 -1.25,4.57 1.21,-1 a 10.29,10.29 0 0 0 6.48,2.39 9.51,9.51 0 0 0 6.74,-2.63 l -3.13,-2.16 a 7.14,7.14 0 0 1 -3.6,1.2 6.81,6.81 0 0 1 -3.13,-1 z"
+           style="display:inline" />
+      </g>
+      <path
+         id="e0wLMejDGbJ12"
+         class="cls-2"
+         d="M 358,295.51 A 71.61,71.61 0 0 0 276.69,413.4 c 32.42,22.27 76.91,13.94 99.36,-18.62 A 71.25,71.25 0 0 0 358,295.51 Z m -4.69,6.8 a 63.35,63.35 0 1 1 -87.9,16.46 63,63 0 0 1 87.9,-16.46 z"
+         style="display:none"
+         inkscape:label="circle" />
+    </g>
+    <g
+       id="g3893"
+       transform="translate(-100.17104,34.375362)"
+       inkscape:label="h-o"
+       style="display:inline;fill:#b3b3b3">
+      <g
+         id="g3778-7"
+         inkscape:label="home"
+         transform="matrix(0.91336055,0,0,0.91336055,128.56445,-18.795266)"
+         style="fill:#b3b3b3">
+        <path
+           id="e0wLMejDGbJ9-7"
+           class="cls-2"
+           d="m 316.8,331.54 -25.67,33.71 a 5.26,5.26 0 1 1 -8.48,-6.22 l 29.54,-38.73 a 4.9,4.9 0 0 1 4.61,-1.92 5.31,5.31 0 0 1 4.84,1.92 l 29.3,38.7 a 5,5 0 0 1 -1,7.41 5.47,5.47 0 0 1 -7.51,-1.19 z"
+           style="display:inline;fill:#b3b3b3" />
+        <path
+           id="e0wLMejDGbJ10-9"
+           class="cls-2"
+           d="m 344.68,327.23 v 20 l -11.83,-15.1 v -4.89 z"
+           style="display:inline;fill:#b3b3b3" />
+        <path
+           id="e0wLMejDGbJ11-7"
+           class="cls-2"
+           d="m 316.19,358.93 -3.12,-3.35 V 357 a 9.8,9.8 0 0 0 -7,9.35 3.56,3.56 0 0 0 0.24,1.68 l 3.61,-1.92 a 6.24,6.24 0 0 1 3.12,-5.27 v 1.44 z m 7.22,10.07 4.32,-1.68 -1.44,-0.48 v -0.48 a 10.08,10.08 0 0 0 -7,-9.35 v 3.84 a 6.93,6.93 0 0 1 3.13,4.55 l -1.21,-0.48 z m 14.9,-1.68 v 15.33 H 295.52 V 367.32 L 316.44,339 h 1 z m -24,3.83 -4.56,-0.72 -1.25,4.57 1.21,-1 a 10.29,10.29 0 0 0 6.48,2.39 9.51,9.51 0 0 0 6.74,-2.63 l -3.13,-2.16 a 7.14,7.14 0 0 1 -3.6,1.2 6.81,6.81 0 0 1 -3.13,-1 z"
+           style="display:inline;fill:#b3b3b3" />
+      </g>
+      <path
+         id="e0wLMejDGbJ12-5"
+         class="cls-2"
+         d="m 458.17104,261.13464 a 71.61,71.61 0 0 0 -81.31,117.89 c 32.42,22.27 76.91,13.94 99.36,-18.62 a 71.25,71.25 0 0 0 -18.05,-99.27 z m -4.69,6.8 a 63.35,63.35 0 1 1 -87.9,16.46 63,63 0 0 1 87.9,-16.46 z"
+         style="display:inline;fill:#b3b3b3"
+         inkscape:label="circle" />
+    </g>
+  </g>
+</svg>

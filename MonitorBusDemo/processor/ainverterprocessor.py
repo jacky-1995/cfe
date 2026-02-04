@@ -152,7 +152,6 @@ class Processor(aprocessor.Processor):
         self._handler.tx_count = 0
         self._handler.rx_count = 0
 
-    # 主页开始轮询按钮
     def run(self):
         self.poll_parameters()
         self._data_log_timer = 0

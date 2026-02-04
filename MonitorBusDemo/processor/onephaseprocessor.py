@@ -544,7 +544,6 @@ class Processor(ainverterprocessor.Processor):
         # for align
         # items.append(ItemInfo(PDUID.NULL, "", type=VTYPE.TITLE))
         return items
-
     # 生成测试页面的组件
     def get_test_base_info(self, machine_type: str = cfg.get_device_name()):
         '''return: [ItemInfo]'''
@@ -553,21 +552,7 @@ class Processor(ainverterprocessor.Processor):
         # items.append(ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_SAFETY, u"随便写写"))
         items.append(ItemInfo(PDUID.PARM_TEST, u"随便写写", is_dynamic=True))
         return items
-
-    def get_power_flow_info(self):
-        '''return: [ItemInfo]'''
-        items = []
-        items.append(
-            ItemInfo(PDUID.REAL_BASE_INV_COUNTDOWN_38,
-                     u"Countdown Timer",
-                     unit=UNIT_S,
-                     length=10))
-        items.append(ItemInfo(PDUID.REAL_BASE_MODE_49, u"System Mode"))
-        items.append(ItemInfo(PDUID.REAL_BASE_INV_STATUS_0,
-                              u"Inverter Status"))
-        items.append(
-            ItemInfo(PDUID.REAL_BASE_CHG_DCHG_STATUS_14, u"Battery Status"))
-        return items
+    
     def get_power_flow_info(self):
         '''return: [ItemInfo]'''
         items = []

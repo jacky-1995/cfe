@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>VLayoutDialog</class>
+ <widget class="QDialog" name="VLayoutDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>94</width>
+    <height>18</height>
+   </rect>
+  </property>
+  <property name="windowIcon">
+   <iconset resource="../app.qrc">
+    <normaloff>:/src/resource/icon.ico</normaloff>:/src/resource/icon.ico</iconset>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout"/>
+ </widget>
+ <resources>
+  <include location="../app.qrc"/>
+ </resources>
+ <connections/>
+</ui>
