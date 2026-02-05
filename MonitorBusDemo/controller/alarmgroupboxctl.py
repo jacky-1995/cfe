@@ -1,5 +1,6 @@
 import sys
 from PySide6.QtWidgets import QApplication, QGroupBox, QListWidgetItem
+from PySide6.QtCore import QCoreApplication  # 新增导入，解决翻译功能的依赖
 from view.Ui_alarmgroupbox import *
 from bean.alarminfo import ALARM_TYPE, Alarm
 from bean import color
@@ -32,9 +33,11 @@ class AlarmGroupbox(QGroupBox, Ui_GroupBoxAlarm):
 
     def retranslate_ui(self):
         self.retranslateUi(self)
-        for _, item in self._data_dic:
+        # 修正：遍历字典的value，直接获取{'alarm':xxx, 'widget':xxx}
+        for item in self._data_dic.values():  # 关键修复：遍历.values()，单个变量接收value
             item['widget'].setText(
-                QCoreApplication.translate("object", item['alarm'].info, None))
+                QCoreApplication.translate("object", item['alarm'].info, None)
+            )
 
     def update_ui(self, alarm_list=None):
         if alarm_list == None:

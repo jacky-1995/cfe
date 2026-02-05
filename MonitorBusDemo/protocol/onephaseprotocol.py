@@ -3877,6 +3877,7 @@ class Protocol(aprotocol.Protocol):
                             10)
         return True
 
+    # debug命令构造器
     def _debug_builder(self, *args):
         # slave, code, addr, count, data
         slave_id: int = args[0]
