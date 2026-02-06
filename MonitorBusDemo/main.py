@@ -6,3 +6,5 @@ cfg.init()
 log.init(cfg)
 globalcontroller.run()
 
+
+

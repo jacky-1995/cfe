@@ -1,8 +1,9 @@
 import logging
 import sys,os
 import threading
-from PySide6.QtWidgets import QApplication, QMainWindow, QLabel, QDialog ,QTabWidget
+from PySide6.QtWidgets import QApplication, QMainWindow, QLabel, QDialog ,QTabWidget ,QMessageBox
 from PySide6.QtCore import Signal
+from PySide6.QtGui import QCloseEvent
 from PySide6 import QtCore
 from bean.alarminfo import ALARM_TYPE
 from controller import (
@@ -94,12 +95,30 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         if self._debug_dialog:
             self._debug_dialog.retranslate_ui()
 
-    def closeEvent(self, event):
-        super(QMainWindow, self).closeEvent(event)
-        if self._restart_flag:
-            self._restart_flag = False
+    # def closeEvent(self, event):
+    #     super(QMainWindow, self).closeEvent(event)
+    #     if self._restart_flag:
+    #         self._restart_flag = False
+    #     else:
+    #         sys.exit(0)
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        reply = QMessageBox.question(
+            self,
+            '确认关闭',
+            '确定要关闭窗口吗？',
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+        
+        if reply == QMessageBox.Yes:
+            super(QMainWindow, self).closeEvent(event)
+            if self._restart_flag:
+                self._restart_flag = False
+            else:
+                sys.exit(0)
         else:
-            sys.exit(0)
+            event.ignore()
 
     def resizeEvent(self, event):
         if self.height() > MEDIUM_DEVICE_HEIGHT:
