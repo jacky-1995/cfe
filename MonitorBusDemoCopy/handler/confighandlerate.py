@@ -17,7 +17,7 @@ LANGUAGE_CN = u"Chinese"
 LOG_FILE_STDOUT = "stdout"
 
 ADMIN_MAGIC = "sBZf4saPppoxhNz8nmzkqGjxa4eOAI"
-ADMIN_PW = "578666"
+ADMIN_PW = "123456"
 ADMIN_TOKEN_DEFAULT = ''
 
 _DEF_CONF_FILE_NAME = 'ate-settings.json'

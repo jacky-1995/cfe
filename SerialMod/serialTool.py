@@ -3,15 +3,19 @@ import re
 import random
 import threading
 import time
+import os
 from datetime import datetime
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                                QHBoxLayout, QGroupBox, QLabel, QComboBox, 
-                               QPushButton, QSpinBox, QTextEdit, QMessageBox)
-from PySide6.QtCore import QTimer, Qt, Signal, QObject
-from PySide6.QtGui import QTextCursor
+                               QPushButton, QSpinBox, QTextEdit, QMessageBox,
+                               QSystemTrayIcon, QMenu)
+from PySide6.QtCore import QTimer, Qt, Signal, QObject ,QSize
+from PySide6.QtGui import QTextCursor, QIcon, QAction ,QPixmap, QPainter, QColor, QBrush, QFont
 import serial
 import serial.tools.list_ports
-
+import ctypes
+myappid = 'mycompany.myproduct.subproduct.version' # arbitrary string
+ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 
 class SerialWorker(QObject):
     """串口工作线程类"""
@@ -95,7 +99,9 @@ class SerialClient(QMainWindow):
         self.log_count = 0  # 日志计数器
         self.max_log_count = 100  # 最大日志条数
         self.auto_clear_enabled = True  # 自动清空日志标志
+        self.tray_icon = None  # 托盘图标
         self.init_ui()
+        # self.init_tray_icon()  # 初始化托盘图标
         self.init_connections()
         self.refresh_ports()
         
@@ -103,6 +109,9 @@ class SerialClient(QMainWindow):
         """初始化UI"""
         self.setWindowTitle("串口通信客户端")
         self.setGeometry(100, 100, 800, 600)
+        
+        # 设置窗口图标
+        self.setWindowIcon(self.create_icon())
         
         # 中央部件
         central_widget = QWidget()
@@ -265,6 +274,100 @@ class SerialClient(QMainWindow):
         # 初始化变量
         self.send_count = 0
         self.is_connected = False
+        
+    def create_icon(self):
+        
+        # 尝试加载常见位置的图标文件
+        icon_path = r"D:\jacky\CFE\SerialMod\logo.ico"
+        if os.path.exists(icon_path):
+            # 尝试加载图标文件
+            icon = QIcon(icon_path)
+            return icon
+        else:
+            # 如果没有找到有效的图标文件，则创建默认的程序化图标
+            print("未找到外部图标文件，使用程序化生成的图标")
+            
+            # 创建一个256x256的图标
+            pixmap = QPixmap(256, 256)
+            pixmap.fill(Qt.transparent)
+            
+            painter = QPainter(pixmap)
+            painter.setRenderHint(QPainter.Antialiasing)
+            
+            # 绘制一个蓝色的圆形背景
+            painter.setBrush(QBrush(QColor(66, 133, 244)))  # 蓝色
+            painter.setPen(Qt.NoPen)
+            painter.drawEllipse(0, 0, 256, 256)
+            
+            # 绘制一个白色的"COM"文字
+            painter.setPen(Qt.white)
+            font = QFont("Arial", 96, QFont.Bold)
+            painter.setFont(font)
+            painter.drawText(pixmap.rect(), Qt.AlignCenter, "COM")
+            
+            painter.end()
+            
+            return QIcon(pixmap)
+    
+    def init_tray_icon(self):
+        """初始化系统托盘图标"""
+        if QSystemTrayIcon.isSystemTrayAvailable():
+            # 创建托盘图标
+            self.tray_icon = QSystemTrayIcon(self)
+            self.tray_icon.setIcon(self.windowIcon())
+            self.tray_icon.setToolTip("串口通信客户端")
+            
+            # 创建托盘菜单
+            tray_menu = QMenu()
+            
+            show_action = QAction("显示主窗口", self)
+            show_action.triggered.connect(self.show_normal)
+            tray_menu.addAction(show_action)
+            
+            tray_menu.addSeparator()
+            
+            quit_action = QAction("退出", self)
+            quit_action.triggered.connect(self.quit_application)
+            tray_menu.addAction(quit_action)
+            
+            self.tray_icon.setContextMenu(tray_menu)
+            
+            # 托盘图标点击事件
+            self.tray_icon.activated.connect(self.on_tray_icon_activated)
+            
+            # 显示托盘图标
+            self.tray_icon.show()
+            
+    def on_tray_icon_activated(self, reason):
+        """托盘图标激活事件"""
+        if reason == QSystemTrayIcon.DoubleClick:
+            self.show_normal()
+        elif reason == QSystemTrayIcon.Trigger:
+            # 单击可以显示/隐藏窗口
+            if self.isVisible():
+                self.hide()
+            else:
+                self.show_normal()
+                
+    def show_normal(self):
+        """显示主窗口并激活"""
+        self.show()
+        self.activateWindow()
+        self.raise_()
+        
+    def quit_application(self):
+        """退出应用程序"""
+        if self.timer.isActive():
+            self.timer.stop()
+            
+        if self.serial_worker.is_connected:
+            self.serial_worker.disconnect_serial()
+            
+        # 关闭托盘图标
+        if self.tray_icon:
+            self.tray_icon.hide()
+            
+        QApplication.quit()
         
     def init_connections(self):
         """初始化信号槽连接"""
@@ -460,13 +563,20 @@ class SerialClient(QMainWindow):
         
     def closeEvent(self, event):
         """关闭窗口事件"""
-        if self.timer.isActive():
-            self.timer.stop()
-            
-        if self.serial_worker.is_connected:
-            self.serial_worker.disconnect_serial()
-            
-        event.accept()
+        # 如果有托盘图标，最小化到托盘而不是退出
+        if self.tray_icon and self.tray_icon.isVisible():
+            self.hide()
+            self.tray_icon.showMessage(
+                "串口通信客户端",
+                "程序已最小化到托盘",
+                QSystemTrayIcon.Information,
+                2000
+            )
+            event.ignore()
+        else:
+            # 如果没有托盘图标或托盘不可用，正常退出
+            self.quit_application()
+            event.accept()
 
 
 def decode_response_data(protocol_data):
@@ -477,7 +587,6 @@ def decode_response_data(protocol_data):
     
     # 步骤2：获取需要替换的片段长度（原data_list[16:-2]的长度）
     replace_length = len(data_list[16:-2]) if len(data_list) > 18 else 12
-    # print(f"替换长度: {replace_length}")
     
     # 步骤3：定义十六进制字符集，随机生成等长的两位十六进制数据片段
     hex_chars = '0123456789abcdef'  # 十六进制基础字符集（小写，与原数据一致）
@@ -496,6 +605,15 @@ def decode_response_data(protocol_data):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    
+    # 设置应用程序图标（这将影响任务栏图标）
+    icon = SerialClient().create_icon()  # 使用相同的图标
+    app.setWindowIcon(icon)
+    
+    # 设置应用程序名称
+    app.setApplicationName("串口通信客户端")
+    app.setApplicationDisplayName("串口通信客户端")
+    
     window = SerialClient()
     window.show()
     sys.exit(app.exec())

@@ -374,7 +374,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._set_tab_title(id, internalTabWidget, PREFIX_TITLE_PARALLEL)
         item = parallelgroupboxctl.ParallelGroupBox(self._processor, id)
         internalTabWidget.addTab(item, PREFIX_TITLE_PARALLEL)
-        #self._set_internal_tab_title(id, item, PREFIX_TITLE_PARALLEL)
+        self._set_internal_tab_title(id, item, PREFIX_TITLE_PARALLEL)
         self._parallel_bdc_widgets[id] = internalTabWidget
         self._parallel_widgets[id] = item
         tabbdc1 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
@@ -453,7 +453,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                 index if index != None else '', trans.int_to_0xXX(id))
         else:
             title = QCoreApplication.translate("object", id, None)
-        # self.internalTabWidget.setTabText(self.internalTabWidget.indexOf(widget), title)
+        self.internalTabWidget.setTabText(self.internalTabWidget.indexOf(widget), title)
 
     def _retranslate_bms_tab(self):
         i = 1
