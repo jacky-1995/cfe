@@ -296,7 +296,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             lambda: aboutdialogctl.AboutDialog().exec())
         self.actionDebug.triggered.connect(
             lambda: debugdialogctl.DebugDialog(self._processor).exec())
-        self.actionDebug.triggered.connect(self._on_action_debug)
+        # self.actionDebug.triggered.connect(self._on_action_debug)
         self.actionChip_Debug.triggered.connect(self._on_action_chip_debug)
 
     def _setup_devices_menu(self):
