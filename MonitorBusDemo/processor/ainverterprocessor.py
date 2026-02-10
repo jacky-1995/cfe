@@ -1,4 +1,5 @@
 import logging
+import os
 from bean.iteminfo import VTYPE
 from protocol import aprotocol
 from handler import acmdhandler, filehandler, timehandler
@@ -248,12 +249,24 @@ class Processor(aprocessor.Processor):
     def log_bdc(self):
         self.log_item_info_bdc()
 
+
     def log_item_info(self, *args):
-        name = "data-log-{}.csv".format(timehandler.get_yyyymmdd())
+        # 1. 定义logs文件夹路径（当前目录下的logs）
+        log_dir = "logs"
+        # 2. 确保logs文件夹存在，不存在则创建
+        if not os.path.exists(log_dir):
+            os.makedirs(log_dir)
+        
+        # 3. 拼接完整的文件路径（logs文件夹 + 日志文件名）
+        filename = "data-log-{}.csv".format(timehandler.get_yyyymmdd())
+        full_file_path = os.path.join(log_dir, filename)  # 关键修改：拼接路径
+        
+        # 4. 后续逻辑使用拼接后的完整路径
         head = "Time"
-        is_need_head = not filehandler.is_not_empty(name)
+        is_need_head = not filehandler.is_not_empty(full_file_path)  # 改用完整路径
         data = timehandler.get_yyyy_mm_dd_hh_mm_ss()
         split = ','
+        
         for item_info in args:
             if item_info.type == VTYPE.TEXT:
                 if is_need_head:
@@ -261,17 +274,31 @@ class Processor(aprocessor.Processor):
                     if item_info.unit:
                         head += '({})'.format(item_info.unit)
                 data += '{}{}'.format(split, self.pdu_get(item_info.id))
+        
         if is_need_head:
             data = head + '\n' + data
         data += '\n'
-        filehandler.add(data, name)
+        
+        # 5. 写入文件时使用完整路径
+        filehandler.add(data, full_file_path)  # 改用完整路径
 
     def log_item_info_bdc(self, *args):
-        name = "bdc-log-{}.csv".format(timehandler.get_yyyymmdd())
+        # 1. 定义logs文件夹路径（当前目录下的logs）
+        log_dir = "logs"
+        # 2. 确保logs文件夹存在，不存在则创建
+        if not os.path.exists(log_dir):
+            os.makedirs(log_dir)
+        
+        # 3. 拼接完整的文件路径（logs文件夹 + 日志文件名）
+        filename = "bdc-log-{}.csv".format(timehandler.get_yyyymmdd())
+        full_file_path = os.path.join(log_dir, filename)  # 关键修改：拼接路径
+        
+        # 4. 后续逻辑使用拼接后的完整路径
         head = "Time"
-        is_need_head = not filehandler.is_not_empty(name)
+        is_need_head = not filehandler.is_not_empty(full_file_path)  # 改用完整路径
         data = timehandler.get_yyyy_mm_dd_hh_mm_ss()
         split = ','
+        
         for item_info in args:
             if item_info.type == VTYPE.TEXT:
                 if is_need_head:
@@ -279,10 +306,13 @@ class Processor(aprocessor.Processor):
                     if item_info.unit:
                         head += '({})'.format(item_info.unit)
                 data += '{}{}'.format(split, self.pdu_get(item_info.id))
+        
         if is_need_head:
             data = head + '\n' + data
         data += '\n'
-        filehandler.add(data, name)
+        
+        # 5. 写入文件时使用完整路径
+        filehandler.add(data, full_file_path)  # 改用完整路径
     
     def _exec_cmd(self, cmd: Cmd, *args):
         try:
