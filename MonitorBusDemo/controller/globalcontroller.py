@@ -1,22 +1,16 @@
 import sys
 from handler import confighandler as cfg
 from controller import mainwindowctl, threephasemainwinctl, pcsmainwinctl, aiomainwinctl, brmainwinctl
+from util.icon import *
 from PySide6.QtWidgets import QApplication, QStyleFactory
 import qtawesome as qta
 from PySide6.QtCore import QCoreApplication, Qt
-
-def show_the_tray_icon():
-    # 注册使用自己的图标
-    import ctypes
-    myappid = 'mycompany.myproduct.subproduct.version' # arbitrary string
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 
 def run():
     QCoreApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
     QCoreApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
     app = QApplication(sys.argv)
     QApplication.setStyle(QStyleFactory.create('Fusion'))
-    show_the_tray_icon()
     # register legacy 'fa' prefix (Font Awesome 5 solid) so code using 'fa.xxx' works
     try:
         qta.load_font(

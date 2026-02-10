@@ -2,7 +2,7 @@ from handler import jsonhandler
 from util import crypt
 # modify before release
 SW_VERSION = "1.1.4"
-SW_BUILT_TIME = '2026-02-10 11:23:58'
+SW_BUILT_TIME = '2026-02-10 14:15:54'
 CFG_VERSION = "1.0.8"
 
 KEY_CFG_VERSION = "version"
