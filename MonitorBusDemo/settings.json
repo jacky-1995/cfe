@@ -7,13 +7,13 @@
         "log.level": "ERROR",
         "log.level.enum": "NOTSET,DEBUG,INFO,WARN,ERROR,CRITICAL",
         "promptTimeoutSec": 5,
-        "adminToken": "6cc4fbcd7cf6c9b257457676aff88eb5363fac7f0965b32e963e30df209a91f3",
+        "adminToken": "",
         "superadminToken": ""
     },
     "device": {
-        "name": "BR",
+        "name": "SinglePhaseHybrid",
         "slaveId": 17,
-        "dtc": "AIO",
+        "dtc": "SinglePhaseHybrid",
         "bms": [
             {
                 "id": 50,
@@ -139,7 +139,11 @@
     },
     "serial": {
         "port": "COM1",
-        "baudrate": 115200
+        "baudrate": 9600
+    },
+    "can": {
+        "model": "USBCAN1(I+)",
+        "index": 9600
     },
     "ui": {
         "refrashMs": 500

@@ -1,3 +1,11 @@
+import sys
+import os
+# 获取当前脚本所在目录
+current_dir=os.path.dirname(os.path.abspath(__file__))
+# 获取项目根目录（MonitorBusDemo）
+project_root=os.path.dirname(current_dir)
+# 将项目根目录加入Python搜索路径
+sys.path.append(project_root)
 from handler import jsonhandler
 from util import crypt
 # modify before release
@@ -149,6 +157,10 @@ _obj = {
     "serial": {
         "port": "COM1",
         "baudrate": 9600
+    },
+    "can": {
+        "model": "USBCAN1(I+)",
+        "index": 9600
     },
     "ui": {
         "refrashMs": 500
@@ -496,12 +508,18 @@ def set_bdc6_enabled(val: bool):
     _obj['device']['bdc6']['enabled'] = val
 
 
+# Can
+def get_can_model():
+    return _obj['can']['model']
+
+def set_can_model(value):
+    _obj['can']['model'] = value
 
 
 if __name__ == "__main__":
-    _CONF_FILE_NAME = "D:\workspcae-python\ShineBusPlus\settings.json"
-    print(init())
-    print(get_serial_port())
-    set_serial_port("COM2")
-    print(get_serial_port())
+    _CONF_FILE_NAME = "D:\jacky\CFE\MonitorBusDemo\settings.json"
+    # print(init())
+    # print(get_serial_port())
+    # set_serial_port("COM2")
+    # print(get_serial_port())
     save()
