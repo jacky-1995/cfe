@@ -1,0 +1,156 @@
+{
+    "version": "1.0.7",
+    "system": {
+        "language": "Chinese",
+        "log.file": "monitorbus-ate-log.txt",
+        "log.level": "DEBUG",
+        "log.level.enum": "NOTSET,DEBUG,INFO,WARN,ERROR,CRITICAL",
+        "operator": "",
+        "configFile": "",
+        "adminToken": "",
+        "fontSize": 12
+    },
+    "device": {
+        "name": "SinglePhaseHybrid",
+        "port": "COM1",
+        "baudrate": 9600,
+        "slaveId": 17,
+        "cmdMinMs": 1000,
+        "cmdTimeoutMs": 3000,
+        "tryTimes": 3
+    },
+    "meter1": {
+        "port": "COM2",
+        "baudrate": 9600,
+        "slaveId": 1,
+        "cmdMinMs": 1000,
+        "cmdTimeoutMs": 3000
+    },
+    "meter2": {
+        "port": "COM3",
+        "baudrate": 9600,
+        "slaveId": 1,
+        "cmdMinMs": 1000,
+        "cmdTimeoutMs": 3000
+    },
+    "ate": {
+        "sn": "",
+        "module": "B09B0300",
+        "fwVer": "",
+        "ignoreItems": [],
+        "standard": {
+            "invTemp": {
+                "min": 10.0,
+                "max": 50.0
+            },
+            "buckBoostTemp": {
+                "min": 10.0,
+                "max": 50.0
+            },
+            "batVol": {
+                "min": 390.0,
+                "max": 410.0,
+                "error": 0.01
+            },
+            "pvVol": {
+                "min": 490.0,
+                "max": 510.0,
+                "error": 0.01
+            },
+            "busVol": {
+                "min": 490.0,
+                "max": 510.0,
+                "error": 0.01
+            },
+            "acVol": {
+                "min": 200.0,
+                "max": 250.0,
+                "error": 0.01
+            },
+            "pvCurr": {
+                "min": 6.0,
+                "max": 9.0,
+                "timeoutS": 70,
+                "error": 0.5
+            },
+            "batChargeCurr30": {
+                "min": 5.0,
+                "max": 10.0,
+                "timeoutS": 70,
+                "error": 0.5
+            },
+            "invChargePower30": {
+                "min": 3000,
+                "max": 4000,
+                "timeoutS": 20,
+                "error": 100
+            },
+            "batChargeCurr70": {
+                "min": 15.0,
+                "max": 20.0,
+                "timeoutS": 70,
+                "error": 0.5
+            },
+            "invChargePower70": {
+                "min": 7000,
+                "max": 8000,
+                "timeoutS": 20,
+                "error": 100
+            },
+            "batDischargeCurr30": {
+                "min": 5.0,
+                "max": 10.0,
+                "timeoutS": 70,
+                "error": 0.5
+            },
+            "invDischargePower30": {
+                "min": 3000,
+                "max": 4000,
+                "timeoutS": 20,
+                "error": 100
+            },
+            "batDischargeCurr70": {
+                "min": 15.0,
+                "max": 20.0,
+                "timeoutS": 70,
+                "error": 0.5
+            },
+            "invDischargePower70": {
+                "min": 7000,
+                "max": 8000,
+                "timeoutS": 20,
+                "error": 100
+            },
+            "epsVol": {
+                "min": 225.0,
+                "max": 235.0
+            },
+            "epsFreq": {
+                "min": 49.5,
+                "max": 50.5
+            },
+            "epsPower": {
+                "min": 1350.0,
+                "max": 1650.0,
+                "error": 100.0
+            },
+            "liBatVol": {
+                "min": 350.0,
+                "max": 450.0
+            },
+            "liBatSoc": {
+                "min": 45,
+                "max": 50
+            },
+            "delaySBeforeOfflineMode": 2,
+            "acidBatCurrent": 25
+        }
+    },
+    "report": {
+        "upload.enabled": true,
+        "upload.url": "ftp://10.3.20.100/\u8f6f\u4ef6\u90e8/ATE\u6d4b\u8bd5",
+        "upload.user": "anonymous",
+        "upload.passwd": "",
+        "upload.encoding": "gb2312"
+    }
+}

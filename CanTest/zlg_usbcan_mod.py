@@ -223,30 +223,27 @@ class USBCANDevice:
 
 # ===================== 使用示例 =====================
 if __name__ == "__main__":
+    can = USBCANDevice(device_index=1, channel=0, baud_rate="500K")
     try:
-        # 1. 创建设备对象（自动打开并初始化）
-        with USBCANDevice(device_index=0, channel=0, baud_rate="500K") as can:
-            print("CAN设备已准备就绪")
+        print("CAN设备已准备就绪")
 
-            # 可选：发送一帧测试数据
-            # can.send(0x123, [0xAA, 0xBB, 0xCC, 0xDD], is_extended=False)
+        # 可选：发送一帧测试数据
+        can.send(0x123, [0xAA, 0xBB, 0xCC, 0xDD], is_extended=False)
 
-            # 2. 主循环中轮询接收数据
-            print("开始轮询接收CAN数据（按Ctrl+C退出）...")
-            while True:
-                frames = can.receive()
-                for f in frames:
-                    print(f"[{time.strftime('%H:%M:%S')}] "
-                          f"ID=0x{f['id']:X} "
-                          f"({'扩展' if f['is_extended'] else '标准'}) "
-                          f"{'远程' if f['is_remote'] else '数据'} "
-                          f"数据={[hex(x) for x in f['data']]} "
-                          f"时间戳={f['timestamp']}us")
-                time.sleep(0.01)  # 降低CPU占用
+        # 2. 主循环中轮询接收数据
+        print("开始轮询接收CAN数据（按Ctrl+C退出）...")
+        while True:
+            frames = can.receive()
+            for f in frames:
+                print(f"[{time.strftime('%H:%M:%S')}] "
+                        f"ID=0x{f['id']:X} "
+                        f"({'扩展' if f['is_extended'] else '标准'}) "
+                        f"{'远程' if f['is_remote'] else '数据'} "
+                        f"数据={[hex(x) for x in f['data']]} "
+                        f"时间戳={f['timestamp']}us")
+            time.sleep(0.01)  # 降低CPU占用
 
     except CANError as e:
         print(f"CAN错误: {e}")
-    except KeyboardInterrupt:
-        print("\n用户中断，程序退出")
-    except Exception as e:
-        print(f"其他错误: {e}")
+    finally:
+        can.close()  # 必须确保关闭

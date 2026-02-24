@@ -1,0 +1,5 @@
+pyside6
+QtAwesome
+pyserial
+pyinstaller
+bidict
