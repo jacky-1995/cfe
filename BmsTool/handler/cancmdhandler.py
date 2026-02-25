@@ -1,5 +1,5 @@
 import logging
-import path
+# import path
 from util.zlgcan import *
 import serial
 import serial.tools.list_ports
@@ -197,6 +197,7 @@ class Handler(canacmdhandler.Handler):
                 'data': data,
                 'timestamp': timestamp,
                 'is_extended': is_extended,
+                
                 'is_remote': is_remote,
                 'is_error': is_error
             })
