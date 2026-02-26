@@ -373,6 +373,7 @@ class TableInfoGroupBox(QTableWidget):
 
 
     def poll_and_update_ui(self):
+        print('更新表格')
         if not self._processor.stop_poll:
             # poll parameters block 0-59 which includes PARM_TEST
             if self._processor.pdu_set(PDUID.POLL_PARM_0_59):

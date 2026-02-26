@@ -135,6 +135,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def update_observer(self, *args):
         self._is_real_ready = True
 
+    # 所有数据的更新方法调用入口
     def update_ui(self):
         # tx rx status
         self._update_tx_rx()
