@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   id="base_diagram"
+   data-name="base diagram"
+   viewBox="-30 0 688 896.98"
+   version="1.1"
+   sodipodi:docname="grid.svg"
+   inkscape:version="1.1.2 (b8e25be8, 2022-02-05)"
+   inkscape:export-filename="/Users/bert/Documents/project/workspace-python/ShineBusPlus/resource/flow/s-o.png"
+   inkscape:export-xdpi="45.3736"
+   inkscape:export-ydpi="45.3736"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1506"
+     pagecolor="#505050"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:pageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     showgrid="false"
+     inkscape:zoom="0.49487846"
+     inkscape:cx="875.97265"
+     inkscape:cy="472.84337"
+     inkscape:window-width="1440"
+     inkscape:window-height="768"
+     inkscape:window-x="0"
+     inkscape:window-y="25"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g9989" />
+  <defs
+     id="defs1497">
+    <style
+       id="style1495">.cls-1{fill:#fff;}.cls-2{fill:#eb5b56;}</style>
+    <filter
+       inkscape:label="Blur Double"
+       inkscape:menu="Blurs"
+       inkscape:menu-tooltip="Overlays two copies with different blur amounts and modifiable blend and composite"
+       style="color-interpolation-filters:sRGB;"
+       id="filter1669"
+       x="-0.084343717"
+       y="-0.084020477"
+       width="1.1686874"
+       height="1.168041">
+      <feGaussianBlur
+         stdDeviation="5"
+         result="fbSourceGraphic"
+         id="feGaussianBlur1661" />
+      <feGaussianBlur
+         stdDeviation="0.01"
+         in="SourceGraphic"
+         result="result1"
+         id="feGaussianBlur1663" />
+      <feComposite
+         in2="result1"
+         operator="arithmetic"
+         in="fbSourceGraphic"
+         k2="0.5"
+         k3="0.5"
+         result="result2"
+         id="feComposite1665" />
+      <feBlend
+         in2="fbSourceGraphic"
+         mode="normal"
+         result="result3"
+         id="feBlend1667" />
+    </filter>
+  </defs>
+  <g
+     id="g9989"
+     inkscape:label="grid">
+    <g
+       id="g3419"
+       inkscape:label="g-a"
+       style="display:inline">
+      <path
+         id="e0wLMejDGbJ39-0"
+         class="cls-2"
+         d="m 603.79,437.04001 a 71,71 0 0 0 -71,-5.47001 72.06,72.06 0 0 0 -40.58,59.05 71.21,71.21 0 0 0 30.46,64.52001 c 32.36,22.32 76.77,14 99.18,-18.64 22.41,-32.64 14.3,-77.19 -18.06,-99.46 z m -4.69,6.81 c 28.64,19.74 35.77,59.13 15.95,87.99999 -19.82,28.87 -59.12,36.19001 -87.75,16.44001 -28.63,-19.75 -35.77,-59.14 -15.94,-88 A 63.06,63.06 0 0 1 599.1,443.81 Z"
+         style="display:none;fill:#eb5b56;filter:url(#filter1669)"
+         inkscape:label="grow" />
+      <ellipse
+         id="e0wLMejDGbJ36"
+         class="cls-1"
+         cx="563.07153"
+         cy="496.22726"
+         rx="70.582535"
+         ry="70.691246"
+         inkscape:label="white"
+         style="display:inline;stroke-width:0.988412" />
+      <g
+         id="g1599"
+         inkscape:label="tower"
+         style="display:none"
+         transform="matrix(0.80667633,0,0,0.80667633,110.36621,70.530182)">
+        <path
+           id="e0wLMejDGbJ37"
+           class="cls-2"
+           d="m 547.82,515.06 10.94,-4.89 -9.41,-4.11 z m 3.31,-18 10.17,-7.2 -7.88,-5.66 z m 4.58,-24.43 6.1,-4.37 -4.83,-3.6 z m 7.88,-5.66 4.07,-2.83 h -8.14 z m 7.12,5.14 -1.27,-6.94 -4.07,3.09 z m 1.78,9.52 -1.27,-6.69 -7.63,-5.4 -8.65,6.17 -1,5.4 c 0.25,0 0.25,0 0.5,0.26 l 9.41,6.69 8.39,-6.17 a 0.25,0.25 0 0 0 0.25,-0.26 z m 2.79,14.66 -2,-11.32 -7.12,4.89 z m 1,5.91 -0.25,-1.8 a 0.25,0.25 0 0 1 -0.26,-0.26 l -11.95,-8.48 -13,9.25 a 0.91,0.91 0 0 0 -0.51,0.26 l -0.5,1.8 12.45,5.66 z m -29.24,17 h 31.78 l -16.52,-7.46 -15,6.69 h -0.26 z m 31.78,-3.34 -1.78,-10.54 -11.19,4.88 z m 2,10.8 -0.77,-4.63 h -33.5 l -1,4.63 z m 9.66,0 v 2.31 h -54.61 v -2.31 H 543 l 11.44,-62.49 H 551.9 V 460 h 22.88 v 4.11 H 572 l 11.69,62.49 z" />
+        <path
+           id="e0wLMejDGbJ38"
+           class="cls-2"
+           d="m 574.51,459.08 h -22.62 l 5.77,-3.77 h 1.77 v 2 h 7.77 v -2 h 1.55 z" />
+      </g>
+      <path
+         id="e0wLMejDGbJ39"
+         class="cls-2"
+         d="m 603.79,437 a 71,71 0 0 0 -71,-5.47 72.06,72.06 0 0 0 -40.58,59.05 71.21,71.21 0 0 0 30.46,64.52 c 32.36,22.32 76.77,14 99.18,-18.64 22.41,-32.64 14.3,-77.19 -18.06,-99.46 z m -4.69,6.81 c 28.64,19.74 35.77,59.13 15.95,88 -19.82,28.87 -59.12,36.19 -87.75,16.44 -28.63,-19.75 -35.77,-59.14 -15.94,-88 a 63.06,63.06 0 0 1 87.74,-16.48 z"
+         style="display:none"
+         inkscape:label="circle" />
+    </g>
+    <g
+       id="g3411"
+       style="display:inline;fill:#b3b3b3"
+       transform="translate(1.25035)"
+       inkscape:label="g-o"
+       inkscape:export-filename="/Users/bert/Documents/project/workspace-python/ShineBusPlus/resource/flow/g-o.png"
+       inkscape:export-xdpi="45.3736"
+       inkscape:export-ydpi="45.3736">
+      <g
+         id="g1599-0"
+         inkscape:label="tower"
+         style="display:inline;fill:#b3b3b3"
+         transform="matrix(0.80667633,0,0,0.80667633,109.11586,70.530182)">
+        <path
+           id="e0wLMejDGbJ37-6"
+           class="cls-2"
+           d="m 547.82,515.06 10.94,-4.89 -9.41,-4.11 z m 3.31,-18 10.17,-7.2 -7.88,-5.66 z m 4.58,-24.43 6.1,-4.37 -4.83,-3.6 z m 7.88,-5.66 4.07,-2.83 h -8.14 z m 7.12,5.14 -1.27,-6.94 -4.07,3.09 z m 1.78,9.52 -1.27,-6.69 -7.63,-5.4 -8.65,6.17 -1,5.4 c 0.25,0 0.25,0 0.5,0.26 l 9.41,6.69 8.39,-6.17 a 0.25,0.25 0 0 0 0.25,-0.26 z m 2.79,14.66 -2,-11.32 -7.12,4.89 z m 1,5.91 -0.25,-1.8 a 0.25,0.25 0 0 1 -0.26,-0.26 l -11.95,-8.48 -13,9.25 a 0.91,0.91 0 0 0 -0.51,0.26 l -0.5,1.8 12.45,5.66 z m -29.24,17 h 31.78 l -16.52,-7.46 -15,6.69 h -0.26 z m 31.78,-3.34 -1.78,-10.54 -11.19,4.88 z m 2,10.8 -0.77,-4.63 h -33.5 l -1,4.63 z m 9.66,0 v 2.31 h -54.61 v -2.31 H 543 l 11.44,-62.49 H 551.9 V 460 h 22.88 v 4.11 H 572 l 11.69,62.49 z"
+           style="fill:#b3b3b3" />
+        <path
+           id="e0wLMejDGbJ38-0"
+           class="cls-2"
+           d="m 574.51,459.08 h -22.62 l 5.77,-3.77 h 1.77 v 2 h 7.77 v -2 h 1.55 z"
+           style="fill:#b3b3b3" />
+      </g>
+      <path
+         id="e0wLMejDGbJ39-7"
+         class="cls-2"
+         d="m 602.53965,437 a 71,71 0 0 0 -71,-5.47 72.06,72.06 0 0 0 -40.58,59.05 71.21,71.21 0 0 0 30.46,64.52 c 32.36,22.32 76.77,14 99.18,-18.64 22.41,-32.64 14.3,-77.19 -18.06,-99.46 z m -4.69,6.81 c 28.64,19.74 35.77,59.13 15.95,88 -19.82,28.87 -59.12,36.19 -87.75,16.44 -28.63,-19.75 -35.77,-59.14 -15.94,-88 a 63.06,63.06 0 0 1 87.74,-16.48 z"
+         style="display:inline;fill:#b3b3b3"
+         inkscape:label="circle" />
+    </g>
+  </g>
+</svg>
