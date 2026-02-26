@@ -553,6 +553,27 @@ class Processor(ainverterprocessor.Processor):
         items.append(ItemInfo(PDUID.PARM_TEST, u"随便写写", is_dynamic=True))
         return items
     
+    # ------------------------------------------------------------------
+    # helper for new table widget requirement
+    def get_test_table_data(self, machine_type: str = cfg.get_device_name()):
+        '''return: (headers, rows)
+
+        This method generates a small table of random values that can
+        be shown in the new ``TableGroupBox`` widget.  In a real
+        application the data would come from the processor or device.
+        '''
+        import random
+        headers = [
+            u"序号",
+            u"随机整数",
+            u"随机浮点"
+        ]
+        # create 5 rows of random data
+        rows = []
+        for i in range(5):
+            rows.append([i, random.randint(0, 100), round(random.random(), 3)])
+        return headers, rows
+    
     def get_power_flow_info(self):
         '''return: [ItemInfo]'''
         items = []

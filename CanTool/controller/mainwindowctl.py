@@ -12,7 +12,7 @@ from controller import (
     remotecontroldialogctl, resultdialogctl, flowgroupboxctl, alarmdialogctl,hmisetdialogctl,
     protectsetdialogctl, specificsetdialogctl, othersetdialogctl, bmsinfogroupboxctl, txrxstatusframectl,
     admindialogctl, superadmindialogctl, calibrationdialogctl, parallelgroupboxctl, lbmsbcugroupboxctl,
-    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testinfogroupboxctl)
+    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl)
 from util import trans
 from view.Ui_mainwindow import *
 import qtawesome as qta
@@ -361,9 +361,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
 
     def _setup_test_tab(self):
         # 构建测试信息 Tab 页
-        self._test = testinfogroupboxctl.TestInfoGroupBox(self._processor)
-        test_info_box = testinfogroupboxctl.TestInfoGroupBox(self._processor)
-        self.tabWidget.addTab(test_info_box, "测试信息")
+        self._test = testtableinfogroupboxctl.TestTableInfoGroupBox(self._processor)
+        test_info_box = testtableinfogroupboxctl.TestTableInfoGroupBox(self._processor)
+        self.tabWidget.addTab(test_info_box, "基本信息")
 
     def _add_bms_tab(self, id):
         item = bmsinfogroupboxctl.BmsInfoGroupBox(self._processor, id)
