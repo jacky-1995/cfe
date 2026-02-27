@@ -195,8 +195,16 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                     # reach timeout
                     current_tab = self.tabWidget.currentWidget()
                     if current_tab != self.tabHome:
-                        # each page now directly provides poll_and_update_ui
-                        current_tab.poll_and_update_ui()
+                        # if the widget has a poll_index attribute, always pass it;
+                        # some widgets expect an argument even if they don't use it.
+                        if hasattr(current_tab, 'poll_index'):
+                            try:
+                                current_tab.poll_and_update_ui(current_tab.poll_index)
+                            except TypeError:
+                                # fallback if signature changed
+                                current_tab.poll_and_update_ui()
+                        else:
+                            current_tab.poll_and_update_ui()
                     # always update home page
                     self._ui_signal.emit()
                     time.sleep(0.01)
@@ -375,6 +383,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def _add_parallel_tab(self, id):
         # create main parallel page and register it first
         parent_widget = parallelgroupboxctl.ParallelGroupBox(self._processor, id)
+        # assign poll_index 0 so the page receives a numeric argument; its
+        # implementation ignores the value but the method signature expects one.
+        parent_widget.poll_index = 0
         parent_index = self.tabWidget.addTab(parent_widget, "")
         self._set_tab_title(id, parent_widget, PREFIX_TITLE_PARALLEL)
         self._parallel_widgets[id] = parent_widget
@@ -385,6 +396,14 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         tabbdc4 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
         tabbdc5 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
         tabbdc6 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
+        # decorate children with sequential indexes so poll_and_update_ui(index)
+        # receives correct BDC number (1-based)
+        tabbdc1.poll_index = 1
+        tabbdc2.poll_index = 2
+        tabbdc3.poll_index = 3
+        tabbdc4.poll_index = 4
+        tabbdc5.poll_index = 5
+        tabbdc6.poll_index = 6
         self.tabWidget.addTab(tabbdc1, "BDC1", parent=parent_index)
         self.tabWidget.addTab(tabbdc2, "BDC2", parent=parent_index)
         self.tabWidget.addTab(tabbdc3, "BDC3", parent=parent_index)

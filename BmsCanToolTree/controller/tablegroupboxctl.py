@@ -2,7 +2,6 @@ import sys
 import random
 import string
 from typing import Optional, List, Union, Any, Iterable
-from enum import Enum
 
 from PySide6.QtWidgets import (
     QApplication, QGroupBox, QVBoxLayout, QTableWidget,
@@ -10,12 +9,7 @@ from PySide6.QtWidgets import (
     QSpinBox, QDoubleSpinBox, QLineEdit, QDialogButtonBox
 )
 from PySide6.QtCore import QCoreApplication, Qt
-
-# 模拟 bean.tableinfo 中的内容（如果实际项目中没有，可自行定义）
-class CTYPE(Enum):
-    INT = 1
-    FLOAT = 2
-    TEXT = 3
+from bean.tableinfo import *
 
 class TableInfo:
     """模拟 TableInfo 类，存储表头、行数据和类型"""
