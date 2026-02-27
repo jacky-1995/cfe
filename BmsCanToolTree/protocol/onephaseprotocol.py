@@ -4,6 +4,7 @@ from bean.cmddefine import CmdType, Cmd
 import struct
 from enum import Enum, auto
 import logging
+import re
 from handler import confighandler as cfg
 
 FUN_CODE_UNKNOWN = 0x00
@@ -824,6 +825,37 @@ class PDUID(Enum):
 
     DEBUG = auto()
     NULL = auto()
+
+
+def find_pduid_pos(pduid):
+    """从 PDUID 名称中尝试解析起始寄存器地址。
+
+    许多 PDUID 名称中包含起始寄存器号，比如 `PARM_INV_SN_180_186`。
+    本函数返回名称中第一个出现的整数（作为起始寄存器），找不到则返回 None。
+    """
+    
+    if pduid is None:
+        return None
+    try:
+        name = pduid.name
+    except Exception:
+        return None
+    nums = re.findall(r"(\d+)", name)
+    if nums:
+        # prefer the last numeric group with length >= 2 (to avoid matching
+        # incidental single-digit tokens like "CHIP4"); fallback to the
+        # last numeric group if none found.
+        for n in reversed(nums):
+            if len(n) >= 2:
+                try:
+                    return int(n)
+                except Exception:
+                    return None
+        try:
+            return int(nums[-1])
+        except Exception:
+            return None
+    return None
 
 
 class Protocol(aprotocol.Protocol):

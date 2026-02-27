@@ -2,7 +2,7 @@ import logging
 from bean.powerflow import BatIconStatus, Flow, IconStatus, FlowStatus
 from processor import ainverterprocessor
 from handler import acmdhandler, timehandler
-from protocol.onephaseprotocol import Protocol, PDUID
+from protocol.onephaseprotocol import Protocol, PDUID, find_pduid_pos
 from bean.iteminfo import DEF_VAL_TEXT, ItemInfo, VTYPE, DEF_BUTTON_TEXT,DATETIME_F_HH_MM,DEF_BUTTON_TEXT_RESTORE
 from bean.alarminfo import ID_DEV_FAULT_START, ID_DEV_WARNING_START, REV_ALARM_NUM, ID_DEV_HBMS_FAULT_START,ID_DEV_BDC_FAULT_START, Alarm, ALARM_TYPE
 from handler import confighandler as cfg
@@ -556,7 +556,7 @@ class Processor(ainverterprocessor.Processor):
     # ------------------------------------------------------------------
     # helper for new table widget requirement
     @classmethod
-    def make_table_from_items(cls, processor, items, max_rows: int = 0):
+    def make_table_from_items(cls, processor, items, include_pos: bool = True, max_rows: int = 0):
         '''Produce ``(headers, rows)`` from a sequence of ``ItemInfo``.
 
         ``processor`` is used to read values via ``pdu_get``; callers
@@ -565,7 +565,7 @@ class Processor(ainverterprocessor.Processor):
         This method is a classmethod to allow reuse in other controllers
         without duplicating formatting logic.
         '''
-        headers = [u"名称", u"数值"]
+        headers = [u"Name", u"Address", u"Value", u"Unit"]
         rows = []
         count = 0
 
@@ -586,10 +586,18 @@ class Processor(ainverterprocessor.Processor):
                         disp = str(val)
                 except Exception:
                     disp = str(val)
-                if it.unit:
-                    disp = f"{disp} {it.unit}"
+                # if it.unit:
+                #     disp = f"{disp} {it.unit}"
 
-            rows.append([it.label, disp])
+            addr = ''
+            if include_pos:
+                try:
+                    pos = find_pduid_pos(it.id)
+                    addr = str(pos) if pos is not None else ''
+                except Exception:
+                    addr = ''
+
+            rows.append([it.label, addr, disp, it.unit])
             # count += 1
             # if count >= max_rows:
             #     break
