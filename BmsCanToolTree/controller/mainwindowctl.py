@@ -12,7 +12,7 @@ from controller import (
     remotecontroldialogctl, resultdialogctl, flowgroupboxctl, alarmdialogctl,hmisetdialogctl,
     protectsetdialogctl, specificsetdialogctl, othersetdialogctl, bmsinfogroupboxctl, txrxstatusframectl,
     admindialogctl, superadmindialogctl, calibrationdialogctl, parallelgroupboxctl, lbmsbcugroupboxctl,
-    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl)
+    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl,summarizedinformationtableinfogroupboxctl)
 from util import trans
 from view.Ui_mainwindow import *
 import qtawesome as qta
@@ -361,6 +361,12 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._test = testtableinfogroupboxctl.TestTableInfoGroupBox(self._processor)
         test_info_box = testtableinfogroupboxctl.TestTableInfoGroupBox(self._processor)
         self.tabWidget.addTab(test_info_box, "基本信息")
+    
+    def _setup_summarized_information_tab(self):
+        # 构建测试信息 Tab 页
+        self._summarized_information = summarizedinformationtableinfogroupboxctl.SummarizedInformationTableInfoGroupBox(self._processor)
+        test_info_box = summarizedinformationtableinfogroupboxctl.SummarizedInformationTableInfoGroupBox(self._processor)
+        self.tabWidget.addTab(test_info_box, "综合信息")
 
     def _add_bms_tab(self, id):
         item = bmsinfogroupboxctl.BmsInfoGroupBox(self._processor, id)
@@ -585,6 +591,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.tabWidget.currentChanged.connect(self._on_tab_changed)
         self._setup_home_tab()
         self._setup_test_tab()
+        self._setup_summarized_information_tab()
         self._setup_lbms_tab()
         self._setup_bms_tab()
         self._setup_parallel_tab()
@@ -639,7 +646,45 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._chip_debug_dialog.show()
 
     def _on_tab_changed(self):
+        # mark flag so run() will handle polling for new page immediately
         self._current_tab_changed = True
+        # Clear stale content immediately and force a UI refresh so the
+        # newly displayed page doesn't show the previous page's data while
+        # we wait for the next protocol poll.
+        try:
+            current = self.tabWidget.currentWidget()
+            # handle nested QTabWidget (some pages embed an internal tab widget)
+            if hasattr(current, 'currentWidget'):
+                try:
+                    current = current.currentWidget() or current
+                except Exception:
+                    pass
+
+            if current is not None:
+                # if it has a TableGroupBox instance, wipe its rows
+                if hasattr(current, '_table_box') and current._table_box:
+                    try:
+                        current._table_box.update_data([])
+                    except Exception:
+                        pass
+                # trigger its poll/update immediately to schedule a fresh read
+                if hasattr(current, 'poll_and_update_ui'):
+                    try:
+                        current.poll_and_update_ui(getattr(current, 'poll_index', None))
+                    except TypeError:
+                        try:
+                            current.poll_and_update_ui()
+                        except Exception:
+                            pass
+                    except Exception:
+                        pass
+            # flush pending UI events so the cleared table is visible immediately
+            try:
+                QtCore.QCoreApplication.processEvents()
+            except Exception:
+                pass
+        except Exception:
+            pass
 
     def _on_alarm_click(self):
         alarmdialogctl.AlarmDialog(self._processor).exec()

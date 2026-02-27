@@ -827,35 +827,47 @@ class PDUID(Enum):
     NULL = auto()
 
 
-def find_pduid_pos(pduid):
-    """从 PDUID 名称中尝试解析起始寄存器地址。
+# Precompile regex and build a PDUID -> pos lookup at import time to avoid
+# repeated parsing during runtime. This makes lookups O(1) and shifts the
+# work to module import (cheap compared to repeated per-call regex/loops).
 
-    许多 PDUID 名称中包含起始寄存器号，比如 `PARM_INV_SN_180_186`。
-    本函数返回名称中第一个出现的整数（作为起始寄存器），找不到则返回 None。
-    """
-    
-    if pduid is None:
-        return None
+
+def find_pduid_pos(pduid):
+    """Return precomputed start position for a PDUID, or None."""
     try:
-        name = pduid.name
+        return get_all_pduid_pos().get(pduid)
     except Exception:
         return None
-    nums = re.findall(r"(\d+)", name)
-    if nums:
-        # prefer the last numeric group with length >= 2 (to avoid matching
-        # incidental single-digit tokens like "CHIP4"); fallback to the
-        # last numeric group if none found.
-        for n in reversed(nums):
-            if len(n) >= 2:
+
+
+def get_all_pduid_pos():
+    """Return a copy of the mapping {PDUID: pos} for all PDUID entries.
+
+    The values are integers (start register) or ``None`` if no numeric
+    position could be inferred from the PDUID name.
+    """
+    _PDUID_POS_RE = re.compile(r"(\d+)")
+    _PDUID_POS = {}
+    for _p in PDUID:
+        _name = _p.name
+        _pos = None
+        nums = _PDUID_POS_RE.findall(_name)
+        if nums:
+            # prefer the last numeric group with length >= 2, else use last
+            for n in reversed(nums):
+                if len(n) >= 2:
+                    try:
+                        _pos = int(n)
+                    except Exception:
+                        _pos = None
+                    break
+            if _pos is None:
                 try:
-                    return int(n)
+                    _pos = int(nums[-1])
                 except Exception:
-                    return None
-        try:
-            return int(nums[-1])
-        except Exception:
-            return None
-    return None
+                    _pos = None
+        _PDUID_POS[_p] = _pos
+    return dict(_PDUID_POS)
 
 
 class Protocol(aprotocol.Protocol):

@@ -611,6 +611,25 @@ class Processor(ainverterprocessor.Processor):
         except Exception:
             items = []
         return Processor.make_table_from_items(self, items)
+
+    def get_summarized_information_table_data(self, machine_type: str = cfg.get_device_name()):
+        '''return: [ItemInfo]'''
+        items = []
+        # Device_Type = self.pdu_get(PDUID.PARM_BASE_DTC_0)
+        # base
+        items.append(ItemInfo(PDUID.NULL, u"System Info", type=VTYPE.TITLE))
+        items.append(ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_CAPCITY, u"Model"))
+        items.append(
+            ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_SAFETY, u"Certification"))
+        items.append(ItemInfo(PDUID.PARM_BASE_INV_SN_13_17, u"Serial Number", length=10))
+        items.append(ItemInfo(PDUID.PARM_PT_SW_VER_84_86, u"Software Version"))
+        items.append(ItemInfo(PDUID.VIRTUAL_FW_VER, u"Firmware Version"))
+        items.append(ItemInfo(PDUID.REAL_BASE_ARM_FW_VER_400_403, u"Chip1 Software Version"))
+        items.append(ItemInfo(PDUID.REAL_BASE_AC_DSP_FW_VER_404_407, u"Chip2 Software Version"))
+        items.append(ItemInfo(PDUID.REAL_BASE_DC_DSP_FW_VER_408_411, u"Chip3 Software Version"))
+        items.append(ItemInfo(PDUID.REAL_BASE_CHIP4_VER_412_415, u"Chip4 Software Version"))
+        items.append(ItemInfo(PDUID.REAL_BASE_CHIP5_VER_416_419, u"Chip5 Software Version"))
+        return Processor.make_table_from_items(self, items)
     
     def get_power_flow_info(self):
         '''return: [ItemInfo]'''

@@ -20,7 +20,7 @@ class TestTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
         # only show table; original ItemGroupBox removed per request
         headers, rows = self._processor.get_test_table_data(
             cfg.get_device_name())
-        self._table_box = tablegroupboxctl.TableGroupBox(headers, rows)
+        self._table_box = tablegroupboxctl.TableGroupBox(headers, rows, edit_columns=[0, 2])
         self._table_box.setTitle(
             QCoreApplication.translate("object", u"测试表格", None))
         self.verticalLayout_2.addWidget(self._table_box)
@@ -37,7 +37,7 @@ class TestTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
         if not self._processor.stop_poll:
             # poll parameters block 0-59 which includes PARM_TEST
             if self._processor.pdu_set(PDUID.POLL_PARM_0_59):
-                self._ui_signal.emit()
+                pass
             # refresh table rows each cycle (example behaviour)
             headers, rows = self._processor.get_test_table_data(
                 cfg.get_device_name())
