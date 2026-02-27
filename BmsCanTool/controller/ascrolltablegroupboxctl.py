@@ -11,6 +11,7 @@ class AScrollTableGroupBox(QGroupBox, Ui_ScrollGroupBox):
     Mirroring the structure of the previous ``ScrollGroupBox`` which
     combined a scrollable area with an update signal, this class is
     kept lightweight and free of dependencies on ``ItemGroupBox``.
+    
     Subclasses simply implement ``update_ui`` to refresh their
     contents when ``_ui_signal`` is emitted.
     """
