@@ -401,7 +401,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             for i, child_name in enumerate(children_dict.keys()):
                 
                 # child_widget = self.independent_level_tree(child_name)
-                child_widget = self.independent_level_tree(parent_name)
+                # child_widget = self.independent_level_tree(parent_name)
+                child_widget = QWidget()
                 # 4. 关键步骤：添加子 Tab，指定 parent=parent_index
                 self.treeWidget.addTab(child_widget, child_name, parent=parent_index)
 
@@ -639,15 +640,16 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def _setup_body(self):
         self.treeWidget.currentChanged.connect(self._on_tab_changed)
         self._setup_home_tab()
-        self.setup_multi_level_tree()
-        self._setup_test_tab()
-        self._setup_summarized_information_tab()
+        # self.setup_multi_level_tree()
+        # self._setup_test_tab()
+        # self._setup_summarized_information_tab()
         self._setup_lbms_tab()
         self._setup_bms_tab()
         self._setup_parallel_tab()
         self._setup_meter_tab()
         self.collapse_all_items(self.treeWidget.tree.invisibleRootItem())
-            # 递归折叠所有节点的辅助函数（可选）
+
+
     def collapse_all_items(self,parent_item):
         """递归折叠所有子节点"""
         for i in range(parent_item.childCount()):
