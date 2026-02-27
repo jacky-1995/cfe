@@ -44,7 +44,7 @@ python controller\userdataviewctl.py
 7. 常见问题排查
 - ImportError：确认文件路径与模块名，检查 `view/userdataview_ui.py` 是否存在。
 - AttributeError（找不到控件）：确认 Qt Designer 中控件 `objectName` 与代码一致。
-- 界面未显示：确认 `self.tabWidget.addTab(...)` 在 `setupUi()` 之后调用。
+- 界面未显示：确认 `self.treeWidget.addTab(...)` 在 `setupUi()` 之后调用。
 
 文件清单（示例已添加到仓库）：
 - `view/userdataview.ui`

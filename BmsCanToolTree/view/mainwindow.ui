@@ -32,7 +32,7 @@
      <number>0</number>
     </property>
     <item>
-     <widget class="TreeTabWidget" name="tabWidget"/>
+     <widget class="TreetreeWidget" name="treeWidget"/>
     </item>
    </layout>
   </widget>

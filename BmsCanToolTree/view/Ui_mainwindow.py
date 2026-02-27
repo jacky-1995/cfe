@@ -22,11 +22,11 @@ from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QMainWind
     QTreeWidget, QStackedWidget, QTreeWidgetItem)
 
 
-class TreeTabWidget(QWidget):
-    """Drop-in replacement for QTabWidget with hierarchical tree navigation.
+class TreetreeWidget(QWidget):
+    """Drop-in replacement for QtreeWidget with hierarchical tree navigation.
 
     Adds an optional parent argument to ``addTab`` allowing pages to become
-    children of existing entries. All other methods mimic QTabWidget so the
+    children of existing entries. All other methods mimic QtreeWidget so the
     controller logic remains unchanged.  Internally a flat QStackedWidget is
     used but the tree may show multiple levels.
     """
@@ -200,12 +200,12 @@ class Ui_MainWindow(object):
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.horizontalLayout.setContentsMargins(0, 0, 0, 0)
         # use our tree-based widget instead of traditional tabs
-        self.tabWidget = TreeTabWidget(self.centralwidget)
-        self.tabWidget.setObjectName(u"tabWidget")
+        self.treeWidget = TreetreeWidget(self.centralwidget)
+        self.treeWidget.setObjectName(u"treeWidget")
         # compatibility functions exist but have no effect
-        self.tabWidget.setElideMode(Qt.ElideNone)
-        self.tabWidget.setMovable(True)
-        self.tabWidget.setTabBarAutoHide(True)
+        self.treeWidget.setElideMode(Qt.ElideNone)
+        self.treeWidget.setMovable(True)
+        self.treeWidget.setTabBarAutoHide(True)
         self.tabHome = QWidget()
         self.tabHome.setObjectName(u"tabHome")
         self.gridLayout = QGridLayout(self.tabHome)
@@ -220,9 +220,9 @@ class Ui_MainWindow(object):
 
         self.gridLayout.addLayout(self.verticalLayoutRight, 0, 1, 1, 1)
 
-        self.tabWidget.addTab(self.tabHome, "")
+        self.treeWidget.addTab(self.tabHome, "")
 
-        self.horizontalLayout.addWidget(self.tabWidget)
+        self.horizontalLayout.addWidget(self.treeWidget)
 
         MainWindow.setCentralWidget(self.centralwidget)
         self.menuBar = QMenuBar(MainWindow)
@@ -327,7 +327,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(0)
+        self.treeWidget.setCurrentIndex(0)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -458,7 +458,7 @@ class Ui_MainWindow(object):
         self.actionBDC5.setText(QCoreApplication.translate("MainWindow", u"BDC5", None))
         self.actionBDC6.setText(QCoreApplication.translate("MainWindow", u"BDC6", None))
         self.actionSuper_Admin_Mode.setText(QCoreApplication.translate("MainWindow", u"Super Admin Mode", None))
-        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tabHome), QCoreApplication.translate("MainWindow", u"Home", None))
+        self.treeWidget.setTabText(self.treeWidget.indexOf(self.tabHome), QCoreApplication.translate("MainWindow", u"Home", None))
         self.menuSystem.setTitle(QCoreApplication.translate("MainWindow", u"System", None))
         self.menuDevices.setTitle(QCoreApplication.translate("MainWindow", u"Devices", None))
         self.menuDevice.setTitle(QCoreApplication.translate("MainWindow", u"Device", None))

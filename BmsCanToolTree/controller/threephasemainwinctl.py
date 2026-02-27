@@ -63,25 +63,25 @@ class MainWindow(mc.MainWindow):
 
     def _add_hbms_config_tab(self):
         item = hbmscfggroupboxctl.HBmsCfgGroupBox(self._processor)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(ID_HBMS_CONFIG, item, '')
         self._bms_widgets[ID_HBMS_CONFIG] = item
 
     def _add_hbms_bams_tab(self):
         item = hbmsbamsgroupboxctl.HBmsBamsGroupBox(self._processor)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(ID_HBMS_BAMS, item, '')
         self._bms_widgets[ID_HBMS_BAMS] = item
 
     def _add_hbms_bcu_tab(self):
         item = hbmsbcugroupboxctl.HBmsBcuGroupBox(self._processor)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(ID_HBMS_BCU, item, '')
         self._bms_widgets[ID_HBMS_BCU] = item
 
     def _add_hbms_bmu_tab(self):
         item = hbmsbmugroupboxctl.HBmsBmuGroupBox(self._processor)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(ID_HBMS_BMU, item, '')
         self._bms_widgets[ID_HBMS_BMU] = item
 
@@ -90,8 +90,8 @@ class MainWindow(mc.MainWindow):
         if enabled:
             self._add_hbms_config_tab()
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._bms_widgets.pop(ID_HBMS_CONFIG)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._bms_widgets.pop(ID_HBMS_CONFIG)))
         cfg.set_hbms_config_enabled(enabled)
         cfg.save(change_flag=False)
 
@@ -100,8 +100,8 @@ class MainWindow(mc.MainWindow):
         if enabled:
             self._add_hbms_bams_tab()
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._bms_widgets.pop(ID_HBMS_BAMS)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._bms_widgets.pop(ID_HBMS_BAMS)))
         cfg.set_hbms_bams_enabled(enabled)
         cfg.save(change_flag=False)
 
@@ -110,8 +110,8 @@ class MainWindow(mc.MainWindow):
         if enabled:
             self._add_hbms_bcu_tab()
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._bms_widgets.pop(ID_HBMS_BCU)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._bms_widgets.pop(ID_HBMS_BCU)))
         cfg.set_hbms_bcu_enabled(enabled)
         cfg.save(change_flag=False)
 
@@ -120,7 +120,7 @@ class MainWindow(mc.MainWindow):
         if enabled:
             self._add_hbms_bmu_tab()
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._bms_widgets.pop(ID_HBMS_BMU)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._bms_widgets.pop(ID_HBMS_BMU)))
         cfg.set_hbms_bmu_enabled(enabled)
         cfg.save(change_flag=False)

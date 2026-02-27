@@ -74,7 +74,7 @@ python main.py
 - 在合适的位置实例化并加入 Tab：
   ```python
   widget = mywidgetctl.MyWidget(self._processor)
-  self.tabWidget.addTab(widget, "MyPageTitle")
+  self.treeWidget.addTab(widget, "MyPageTitle")
   ```
 - 若需在程序启动时根据配置显示/隐藏，参考已有的 `_setup_bms_tab()`、`_setup_meter_tab()` 等函数的实现风格。
 

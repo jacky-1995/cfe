@@ -1,7 +1,7 @@
 import logging
 import sys,os
 import threading
-from PySide6.QtWidgets import QApplication, QMainWindow, QLabel, QDialog ,QTabWidget ,QMessageBox
+from PySide6.QtWidgets import QApplication, QMainWindow, QLabel, QDialog ,QtreeWidget ,QMessageBox
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QCloseEvent
 from PySide6 import QtCore
@@ -194,10 +194,10 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                     self._current_tab_changed = False
                     pre_time = time.time()
                     # reach timeout
-                    current_tab = self.tabWidget.currentWidget()
+                    current_tab = self.treeWidget.currentWidget()
                     if current_tab != self.tabHome:
                         if "parallel_tab" in current_tab.objectName():
-                            internal_tab = self.tabWidget.currentWidget().currentWidget()
+                            internal_tab = self.treeWidget.currentWidget().currentWidget()
                             internal_tab.poll_and_update_ui(current_tab.currentIndex())
                             # internal_tab.poll_and_update_ui(0)
                             # internal_tab.poll_and_update_ui(1)
@@ -363,34 +363,34 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         # 构建测试信息 Tab 页
         self._test = testinfogroupboxctl.TestInfoGroupBox(self._processor)
         test_info_box = testinfogroupboxctl.TestInfoGroupBox(self._processor)
-        self.tabWidget.addTab(test_info_box, "测试信息")
+        self.treeWidget.addTab(test_info_box, "测试信息")
 
     def _add_bms_tab(self, id):
         item = bmsinfogroupboxctl.BmsInfoGroupBox(self._processor, id)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(id, item, PREFIX_TITLE_BMS)
         self._bms_widgets[id] = item
 
     def _add_lbms_tab(self, id):
         item = lbmsbcugroupboxctl.LBmsBcuGroupBox(self._processor, id)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(id, item, PREFIX_TITLE_LBMS)
         self._lbms_widgets[id] = item
 
     def _add_meter_tab(self, id):
         item = meterinfogroupboxctl.MeterInfoGroupBox(self._processor, id)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(id, item, PREFIX_TITLE_METER)
         self._meter_widgets[id] = item
 
     def _add_parallel_tab(self, id):
-        self.internalTabWidget = QTabWidget(self)
-        self.tabWidget.addTab(self.internalTabWidget, "")
-        self._set_tab_title(id, self.internalTabWidget, PREFIX_TITLE_PARALLEL)
+        self.internaltreeWidget = QtreeWidget(self)
+        self.treeWidget.addTab(self.internaltreeWidget, "")
+        self._set_tab_title(id, self.internaltreeWidget, PREFIX_TITLE_PARALLEL)
         item = parallelgroupboxctl.ParallelGroupBox(self._processor, id)
-        self.internalTabWidget.addTab(item, PREFIX_TITLE_PARALLEL)
+        self.internaltreeWidget.addTab(item, PREFIX_TITLE_PARALLEL)
         self._set_internal_tab_title(id, item, PREFIX_TITLE_PARALLEL)
-        self._parallel_bdc_widgets[id] = self.internalTabWidget
+        self._parallel_bdc_widgets[id] = self.internaltreeWidget
         self._parallel_widgets[id] = item
         tabbdc1 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
         tabbdc2 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
@@ -398,12 +398,12 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         tabbdc4 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
         tabbdc5 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
         tabbdc6 = bdcgroupboxctl.BDCGroupBox(self._processor, id)
-        self.internalTabWidget.addTab(tabbdc1, "BDC1")
-        self.internalTabWidget.addTab(tabbdc2, "BDC2")
-        self.internalTabWidget.addTab(tabbdc3, "BDC3")
-        self.internalTabWidget.addTab(tabbdc4, "BDC4")
-        self.internalTabWidget.addTab(tabbdc5, "BDC5")
-        self.internalTabWidget.addTab(tabbdc6, "BDC6")
+        self.internaltreeWidget.addTab(tabbdc1, "BDC1")
+        self.internaltreeWidget.addTab(tabbdc2, "BDC2")
+        self.internaltreeWidget.addTab(tabbdc3, "BDC3")
+        self.internaltreeWidget.addTab(tabbdc4, "BDC4")
+        self.internaltreeWidget.addTab(tabbdc5, "BDC5")
+        self.internaltreeWidget.addTab(tabbdc6, "BDC6")
         self._bdc1_widgets[id] = tabbdc1
         self._bdc2_widgets[id] = tabbdc2
         self._bdc3_widgets[id] = tabbdc3
@@ -413,7 +413,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._set_internal_tab_title(id, tabbdc1, "BDC1")
         self._set_internal_tab_title(id, tabbdc2, "BDC2")
         self._set_internal_tab_title(id, tabbdc3, "BDC3")
-        self.internalTabWidget.setObjectName(f"parallel_tab_{id}")
+        self.internaltreeWidget.setObjectName(f"parallel_tab_{id}")
 
     def _setup_bms_tab(self):
         for bms in cfg.get_bms_list():
@@ -459,7 +459,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                 index if index != None else '', trans.int_to_0xXX(id))
         else:
             title = QCoreApplication.translate("object", id, None)
-        self.tabWidget.setTabText(self.tabWidget.indexOf(widget), title)
+        self.treeWidget.setTabText(self.treeWidget.indexOf(widget), title)
 
     def _set_internal_tab_title(self, id, widget, prefix='', index=None):
         if isinstance(id, int):
@@ -468,7 +468,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                 index if index != None else '', trans.int_to_0xXX(id))
         else:
             title = QCoreApplication.translate("object", id, None)
-        self.internalTabWidget.setTabText(self.internalTabWidget.indexOf(widget), title)
+        self.internaltreeWidget.setTabText(self.internaltreeWidget.indexOf(widget), title)
 
     def _retranslate_bms_tab(self):
         i = 1
@@ -580,7 +580,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.statusBar.addPermanentWidget(self._frame_sb_alarm)
 
     def _setup_body(self):
-        self.tabWidget.currentChanged.connect(self._on_tab_changed)
+        self.treeWidget.currentChanged.connect(self._on_tab_changed)
         self._setup_home_tab()
         self._setup_test_tab()
         self._setup_lbms_tab()
@@ -658,8 +658,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         if enabled:
             self._add_bms_tab(id)
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._bms_widgets.pop(id)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._bms_widgets.pop(id)))
         cfg.set_bms_enabled(id, enabled)
         cfg.save(change_flag=False)
 
@@ -669,8 +669,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         if enabled:
             self._add_meter_tab(id)
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._meter_widgets.pop(id)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._meter_widgets.pop(id)))
         cfg.set_meter_enabled(id, enabled)
         cfg.save(change_flag=False)
 
@@ -680,8 +680,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         if enabled:
             self._add_parallel_tab(id)
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._parallel_bdc_widgets.pop(id)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._parallel_bdc_widgets.pop(id)))
         cfg.set_parallel_enabled(id, enabled)
         cfg.save(change_flag=False)
 
@@ -691,8 +691,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         if enabled:
             self._add_lbms_tab(id)
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._lbms_widgets.pop(id)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._lbms_widgets.pop(id)))
         cfg.set_lbms_enabled(id, enabled)
         cfg.save(change_flag=False)
 

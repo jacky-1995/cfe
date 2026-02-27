@@ -194,7 +194,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                     self._current_tab_changed = False
                     pre_time = time.time()
                     # reach timeout
-                    current_tab = self.tabWidget.currentWidget()
+                    current_tab = self.treeWidget.currentWidget()
                     if current_tab != self.tabHome:
                         # if the widget has a poll_index attribute, always pass it;
                         # some widgets expect an argument even if they don't use it.
@@ -365,7 +365,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         general_info_box = generaltableinfogroupboxctl.GeneralTableInfoGroupBox(
     self._processor, device_names)
         return general_info_box
-        # self.tabWidget.addTab(general_info_box, device_names)
+        # self.treeWidget.addTab(general_info_box, device_names)
 
     def setup_multi_level_tree(self):
         tree_data_dict = {
@@ -396,42 +396,42 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             # 注意：如果父 Tab 不需要显示具体内容，只是作为分组，也可以放一个空的 QWidget
             # parent_widget = QWidget() 
             parent_widget = self.independent_level_tree(parent_name)
-            parent_index = self.tabWidget.addTab(parent_widget, parent_name)
+            parent_index = self.treeWidget.addTab(parent_widget, parent_name)
 
             for i, child_name in enumerate(children_dict.keys()):
                 
                 # child_widget = self.independent_level_tree(child_name)
                 child_widget = self.independent_level_tree(parent_name)
                 # 4. 关键步骤：添加子 Tab，指定 parent=parent_index
-                self.tabWidget.addTab(child_widget, child_name, parent=parent_index)
+                self.treeWidget.addTab(child_widget, child_name, parent=parent_index)
 
     def _setup_test_tab(self):
         # 构建测试信息 Tab 页
         self._test = testtableinfogroupboxctl.TestTableInfoGroupBox(self._processor)
         test_info_box = testtableinfogroupboxctl.TestTableInfoGroupBox(self._processor)
-        self.tabWidget.addTab(test_info_box, "基本信息")
+        self.treeWidget.addTab(test_info_box, "基本信息")
     
     def _setup_summarized_information_tab(self):
         # 构建测试信息 Tab 页
         self._summarized_information = summarizedinformationtableinfogroupboxctl.SummarizedInformationTableInfoGroupBox(self._processor)
         test_info_box = summarizedinformationtableinfogroupboxctl.SummarizedInformationTableInfoGroupBox(self._processor)
-        self.tabWidget.addTab(test_info_box, "综合信息")
+        self.treeWidget.addTab(test_info_box, "综合信息")
 
     def _add_bms_tab(self, id):
         item = bmsinfogroupboxctl.BmsInfoGroupBox(self._processor, id)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(id, item, PREFIX_TITLE_BMS)
         self._bms_widgets[id] = item
 
     def _add_lbms_tab(self, id):
         item = lbmsbcugroupboxctl.LBmsBcuGroupBox(self._processor, id)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(id, item, PREFIX_TITLE_LBMS)
         self._lbms_widgets[id] = item
 
     def _add_meter_tab(self, id):
         item = meterinfogroupboxctl.MeterInfoGroupBox(self._processor, id)
-        self.tabWidget.addTab(item, "")
+        self.treeWidget.addTab(item, "")
         self._set_tab_title(id, item, PREFIX_TITLE_METER)
         self._meter_widgets[id] = item
 
@@ -441,7 +441,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         # assign poll_index 0 so the page receives a numeric argument; its
         # implementation ignores the value but the method signature expects one.
         parent_widget.poll_index = 0
-        parent_index = self.tabWidget.addTab(parent_widget, "")
+        parent_index = self.treeWidget.addTab(parent_widget, "")
         self._set_tab_title(id, parent_widget, PREFIX_TITLE_PARALLEL)
         self._parallel_widgets[id] = parent_widget
         # add BDC child pages underneath the parallel parent
@@ -459,12 +459,12 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         tabbdc4.poll_index = 4
         tabbdc5.poll_index = 5
         tabbdc6.poll_index = 6
-        self.tabWidget.addTab(tabbdc1, "BDC1", parent=parent_index)
-        self.tabWidget.addTab(tabbdc2, "BDC2", parent=parent_index)
-        self.tabWidget.addTab(tabbdc3, "BDC3", parent=parent_index)
-        self.tabWidget.addTab(tabbdc4, "BDC4", parent=parent_index)
-        self.tabWidget.addTab(tabbdc5, "BDC5", parent=parent_index)
-        self.tabWidget.addTab(tabbdc6, "BDC6", parent=parent_index)
+        self.treeWidget.addTab(tabbdc1, "BDC1", parent=parent_index)
+        self.treeWidget.addTab(tabbdc2, "BDC2", parent=parent_index)
+        self.treeWidget.addTab(tabbdc3, "BDC3", parent=parent_index)
+        self.treeWidget.addTab(tabbdc4, "BDC4", parent=parent_index)
+        self.treeWidget.addTab(tabbdc5, "BDC5", parent=parent_index)
+        self.treeWidget.addTab(tabbdc6, "BDC6", parent=parent_index)
         self._bdc1_widgets[id] = tabbdc1
         self._bdc2_widgets[id] = tabbdc2
         self._bdc3_widgets[id] = tabbdc3
@@ -516,7 +516,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                 index if index != None else '', trans.int_to_0xXX(id))
         else:
             title = QCoreApplication.translate("object", id, None)
-        self.tabWidget.setTabText(self.tabWidget.indexOf(widget), title)
+        self.treeWidget.setTabText(self.treeWidget.indexOf(widget), title)
 
     def _set_internal_tab_title(self, id, widget, prefix='', index=None):
         if isinstance(id, int):
@@ -525,7 +525,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                 index if index != None else '', trans.int_to_0xXX(id))
         else:
             title = QCoreApplication.translate("object", id, None)
-        # self.internalTabWidget.setTabText(self.internalTabWidget.indexOf(widget), title)
+        # self.internaltreeWidget.setTabText(self.internaltreeWidget.indexOf(widget), title)
 
     def _retranslate_bms_tab(self):
         i = 1
@@ -637,7 +637,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.statusBar.addPermanentWidget(self._frame_sb_alarm)
 
     def _setup_body(self):
-        self.tabWidget.currentChanged.connect(self._on_tab_changed)
+        self.treeWidget.currentChanged.connect(self._on_tab_changed)
         self._setup_home_tab()
         self.setup_multi_level_tree()
         self._setup_test_tab()
@@ -646,6 +646,14 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._setup_bms_tab()
         self._setup_parallel_tab()
         self._setup_meter_tab()
+        self.collapse_all_items(self.treeWidget.tree.invisibleRootItem())
+            # 递归折叠所有节点的辅助函数（可选）
+    def collapse_all_items(self,parent_item):
+        """递归折叠所有子节点"""
+        for i in range(parent_item.childCount()):
+            child = parent_item.child(i)
+            child.setExpanded(False)
+            self.collapse_all_items(child)  # 递归处理子节点
 
     def _update_tx_rx(self):
         self._frame_sb_tx_rx.update_ui(self._processor.tx_count,
@@ -702,8 +710,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         # newly displayed page doesn't show the previous page's data while
         # we wait for the next protocol poll.
         try:
-            current = self.tabWidget.currentWidget()
-            # handle nested QTabWidget (some pages embed an internal tab widget)
+            current = self.treeWidget.currentWidget()
+            # handle nested QtreeWidget (some pages embed an internal tab widget)
             if hasattr(current, 'currentWidget'):
                 try:
                     current = current.currentWidget() or current
@@ -755,8 +763,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         if enabled:
             self._add_bms_tab(id)
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._bms_widgets.pop(id)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._bms_widgets.pop(id)))
         cfg.set_bms_enabled(id, enabled)
         cfg.save(change_flag=False)
 
@@ -766,8 +774,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         if enabled:
             self._add_meter_tab(id)
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._meter_widgets.pop(id)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._meter_widgets.pop(id)))
         cfg.set_meter_enabled(id, enabled)
         cfg.save(change_flag=False)
 
@@ -784,9 +792,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                       self._bdc6_widgets):
                 widget = d.pop(id, None)
                 if widget is not None:
-                    idx = self.tabWidget.indexOf(widget)
+                    idx = self.treeWidget.indexOf(widget)
                     if idx != -1:
-                        self.tabWidget.removeTab(idx)
+                        self.treeWidget.removeTab(idx)
         cfg.set_parallel_enabled(id, enabled)
         cfg.save(change_flag=False)
 
@@ -796,8 +804,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         if enabled:
             self._add_lbms_tab(id)
         else:
-            self.tabWidget.removeTab(
-                self.tabWidget.indexOf(self._lbms_widgets.pop(id)))
+            self.treeWidget.removeTab(
+                self.treeWidget.indexOf(self._lbms_widgets.pop(id)))
         cfg.set_lbms_enabled(id, enabled)
         cfg.save(change_flag=False)
 

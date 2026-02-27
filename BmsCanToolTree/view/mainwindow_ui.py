@@ -104,10 +104,10 @@ class Ui_MainWindow(object):
         self.horizontalLayout = QHBoxLayout(self.centralwidget)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.horizontalLayout.setContentsMargins(0, 0, 0, 0)
-        self.tabWidget = TreeTabWidget(self.centralwidget)
-        self.tabWidget.setObjectName(u"tabWidget")
+        self.treeWidget = TreetreeWidget(self.centralwidget)
+        self.treeWidget.setObjectName(u"treeWidget")
 
-        self.horizontalLayout.addWidget(self.tabWidget)
+        self.horizontalLayout.addWidget(self.treeWidget)
 
         MainWindow.setCentralWidget(self.centralwidget)
         self.menuBar = QMenuBar(MainWindow)
