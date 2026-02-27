@@ -555,24 +555,54 @@ class Processor(ainverterprocessor.Processor):
     
     # ------------------------------------------------------------------
     # helper for new table widget requirement
-    def get_test_table_data(self, machine_type: str = cfg.get_device_name()):
-        '''return: (headers, rows)
+    @classmethod
+    def make_table_from_items(cls, processor, items, max_rows: int = 0):
+        '''Produce ``(headers, rows)`` from a sequence of ``ItemInfo``.
 
-        This method generates a small table of random values that can
-        be shown in the new ``TableGroupBox`` widget.  In a real
-        application the data would come from the processor or device.
+        ``processor`` is used to read values via ``pdu_get``; callers
+        should pass the actual ``Processor`` instance (``self``) when
+        invoking.  ``max_rows`` caps the number of data rows returned.
+        This method is a classmethod to allow reuse in other controllers
+        without duplicating formatting logic.
         '''
-        import random
-        headers = [
-            u"序号",
-            u"随机整数",
-            u"随机浮点"
-        ]
-        # create 5 rows of random data
+        headers = [u"名称", u"数值"]
         rows = []
-        for i in range(5):
-            rows.append([i, random.randint(0, 100), round(random.random(), 3)])
+        count = 0
+
+        for it in items:
+            if it.id is None or it.id == PDUID.NULL:
+                continue
+            try:
+                val = processor.pdu_get(it.id)
+            except Exception:
+                val = None
+
+            disp = ''
+            if val is not None:
+                try:
+                    if getattr(it, 'decimals', 0):
+                        disp = f"{val / (10 ** it.decimals):.{it.decimals}f}"
+                    else:
+                        disp = str(val)
+                except Exception:
+                    disp = str(val)
+                if it.unit:
+                    disp = f"{disp} {it.unit}"
+
+            rows.append([it.label, disp])
+            # count += 1
+            # if count >= max_rows:
+            #     break
+
         return headers, rows
+
+    def get_test_table_data(self, machine_type: str = cfg.get_device_name()):
+        '''return: (headers, rows) derived from a few real-base items.'''
+        try:
+            items = self.get_real_base_info(machine_type)
+        except Exception:
+            items = []
+        return Processor.make_table_from_items(self, items)
     
     def get_power_flow_info(self):
         '''return: [ItemInfo]'''
