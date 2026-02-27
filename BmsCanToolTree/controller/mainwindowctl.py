@@ -12,7 +12,8 @@ from controller import (
     remotecontroldialogctl, resultdialogctl, flowgroupboxctl, alarmdialogctl,hmisetdialogctl,
     protectsetdialogctl, specificsetdialogctl, othersetdialogctl, bmsinfogroupboxctl, txrxstatusframectl,
     admindialogctl, superadmindialogctl, calibrationdialogctl, parallelgroupboxctl, lbmsbcugroupboxctl,
-    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl,summarizedinformationtableinfogroupboxctl)
+    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl,
+    summarizedinformationtableinfogroupboxctl,generaltableinfogroupboxctl)
 from util import trans
 from view.Ui_mainwindow import *
 import qtawesome as qta
@@ -356,6 +357,54 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.verticalLayoutLeft.addWidget(self._real_base)
         self.verticalLayoutRight.addWidget(self._power_flow)
 
+    
+
+    def independent_level_tree(self,device_names):
+        self.general_info_box = generaltableinfogroupboxctl.GeneralTableInfoGroupBox(
+            self._processor, device_names)
+        general_info_box = generaltableinfogroupboxctl.GeneralTableInfoGroupBox(
+    self._processor, device_names)
+        return general_info_box
+        # self.tabWidget.addTab(general_info_box, device_names)
+
+    def setup_multi_level_tree(self):
+        tree_data_dict = {
+            "综合信息": {
+                "基本": {},
+                "测试": {}
+            },
+            "参数信息": {
+                "系统": {},
+                "校准": {},
+                "配置": {}
+            },
+            "电池": {
+                "rsvd": {}
+            },
+            "运行状态": {
+                "电池": {},
+                "rsvd": {}
+            },
+            "运行记录": {},
+            "历史故障": {},
+            "故障计数": {}
+        }
+
+        # 遍历第一层：创建父 Tab
+        for parent_name, children_dict in tree_data_dict.items():
+            # 1. 创建父级页面 Widget (这里用 QWidget 做演示，你可以替换成你自己的 GroupBox)
+            # 注意：如果父 Tab 不需要显示具体内容，只是作为分组，也可以放一个空的 QWidget
+            # parent_widget = QWidget() 
+            parent_widget = self.independent_level_tree(parent_name)
+            parent_index = self.tabWidget.addTab(parent_widget, parent_name)
+
+            for i, child_name in enumerate(children_dict.keys()):
+                
+                # child_widget = self.independent_level_tree(child_name)
+                child_widget = self.independent_level_tree(parent_name)
+                # 4. 关键步骤：添加子 Tab，指定 parent=parent_index
+                self.tabWidget.addTab(child_widget, child_name, parent=parent_index)
+
     def _setup_test_tab(self):
         # 构建测试信息 Tab 页
         self._test = testtableinfogroupboxctl.TestTableInfoGroupBox(self._processor)
@@ -590,6 +639,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def _setup_body(self):
         self.tabWidget.currentChanged.connect(self._on_tab_changed)
         self._setup_home_tab()
+        self.setup_multi_level_tree()
         self._setup_test_tab()
         self._setup_summarized_information_tab()
         self._setup_lbms_tab()
