@@ -18,11 +18,10 @@ class TableInfo:
     of ``CTYPE`` values used when rendering cells; if omitted, Python
     types are inspected automatically.
     """
-
     def __init__(self,
-                 headers: list[str],
+                 headers: list[str] | None =[u"Name", u"Address", u"Value", u"Unit", u"Max", u"Min"],
                  rows: list[list] | None = None,
-                 types: list[CTYPE] | None = None):
+                 types: list[CTYPE] = [CTYPE.TEXT,CTYPE.INT, CTYPE.FLOAT, CTYPE.TEXT, CTYPE.FLOAT, CTYPE.FLOAT]):
         self._headers = headers
         self._rows = rows or []
         self._types = types or []

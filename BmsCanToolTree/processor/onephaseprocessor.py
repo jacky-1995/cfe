@@ -1,4 +1,4 @@
-import logging
+import logging,re
 from bean.powerflow import BatIconStatus, Flow, IconStatus, FlowStatus
 from processor import ainverterprocessor
 from handler import acmdhandler, timehandler
@@ -10,6 +10,10 @@ from util import trans
 from bidict import bidict
 from bean.unit import *
 from controller import baseinfogroupboxctl
+from enum import Enum
+from bean.tableinfo import TableInfo, CTYPE
+
+
 
 THRESHOLD_V_BAT = 38
 THRESHOLD_P_GRID_EXPORT = 50
@@ -19,6 +23,29 @@ AT_STATUS_OK = u"OK"
 AT_STATUS_FAIL = u"Fail"
 DEF_SN_10 = '9876543210'
 DEF_SN_14 = '00000000000000'
+def extract_trailing_numbers(input_data):
+    """
+    提取字符串或枚举成员名称末尾由下划线连接的数字序列
+    
+    Args:
+        input_data (str or Enum): 待处理的字符串或枚举成员，例如 "POLL_PARM_0_59" 或 PDUID.POLL_PARM_0_59
+        
+    Returns:
+        str or None: 返回提取到的数字序列（如 "0_59"），未匹配到则返回 None
+    """
+    # 1. 判断输入类型：如果是枚举，取其 name；如果是字符串，直接使用
+    if isinstance(input_data, Enum):
+        target_str = input_data.name
+    elif isinstance(input_data, str):
+        target_str = input_data
+    else:
+        raise TypeError("输入类型必须是 字符串(str) 或 枚举成员(Enum)")
+
+    # 2. 正则匹配逻辑
+    num_pattern = re.compile(r'_(\d+(?:_\d+)*)$')
+    match = num_pattern.search(target_str)
+    
+    return match.group(1) if match else None
 
 
 class Processor(ainverterprocessor.Processor):
@@ -782,174 +809,219 @@ class Processor(ainverterprocessor.Processor):
         return flow
 
     def get_lbms_bcu_info(self, is_admin: bool = False):
-        '''return: [ItemInfo]'''
-        items = []
-        items.append(
-            ItemInfo(PDUID.REAL_LBMS_BCU_REQUEST_CHG_CURR_62,
-                     u"Bat charge current",
-                     unit=UNIT_A))
-        items.append(
-            ItemInfo(PDUID.REAL_LBMS_BCU_REQUEST_DISCHG_CURR_63,
-                     u"Bat discharge current",
-                     unit=UNIT_A))
-        return items
+            '''Return a :class:`bean.tableinfo.TableInfo` describing the
+            LBMS/BCU values.
+
+            Historically this method produced a list of :class:`ItemInfo`
+            instances for rendering in an ``ItemGroupBox``; the current
+            code switched to using ``TableInfo`` since the UI now presents
+            the data in a grid.  ``is_admin`` is retained for API
+            compatibility but is currently ignored.
+            '''
+            rows = [
+                [u"Bat charge current",
+                extract_trailing_numbers(PDUID.REAL_LBMS_BCU_REQUEST_CHG_CURR_62),
+                self.pdu_get(PDUID.REAL_LBMS_BCU_REQUEST_CHG_CURR_62),
+                UNIT_MAH],
+                [u"Bat discharge current",
+                extract_trailing_numbers(PDUID.REAL_LBMS_BCU_REQUEST_DISCHG_CURR_63),
+                self.pdu_get(PDUID.REAL_LBMS_BCU_REQUEST_DISCHG_CURR_63),
+                UNIT_MAH],
+            ]
+            return TableInfo(rows=rows)
 
     def get_bms_info(self, is_admin: bool = False):
-        '''return: [ItemInfo]'''
-        items = []
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL1_VOL_60,
-                     u"Cell 1 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL2_VOL_61,
-                     u"Cell 2 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL3_VOL_62,
-                     u"Cell 3 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL4_VOL_63,
-                     u"Cell 4 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL5_VOL_64,
-                     u"Cell 5 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL6_VOL_65,
-                     u"Cell 6 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL7_VOL_66,
-                     u"Cell 7 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL8_VOL_67,
-                     u"Cell 8 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL9_VOL_68,
-                     u"Cell 9 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL10_VOL_69,
-                     u"Cell 10 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL11_VOL_70,
-                     u"Cell 11 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL12_VOL_71,
-                     u"Cell 12 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL13_VOL_72,
-                     u"Cell 13 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL14_VOL_73,
-                     u"Cell 14 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL15_VOL_74,
-                     u"Cell 15 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL16_VOL_75,
-                     u"Cell 16 Voltage",
-                     unit=UNIT_MV))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL1_TEMP_76,
-                     u"Cell 1-4 Temperature",
-                     unit=UNIT_CELSIUS))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL2_TEMP_77,
-                     u"Cell 5-8 Temperature",
-                     unit=UNIT_CELSIUS))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL3_TEMP_78,
-                     u"Cell 9-12 Temperature",
-                     unit=UNIT_CELSIUS))
-        items.append(
-            ItemInfo(PDUID.REAL_BMS_CELL4_TEMP_79,
-                     u"Cell 13-16 Temperature",
-                     unit=UNIT_CELSIUS))
+        '''Return a :class:`bean.tableinfo.TableInfo` describing the
+        BMS (Battery Management System) values.
+
+        This method was updated to return TableInfo (consistent with get_lbms_bcu_info)
+        instead of a list of ItemInfo instances. `is_admin` controls whether
+        advanced/admin-only BMS parameters are included in the table.
+        '''
+        # 构建表格行数据，每行格式：[描述文本, PDUID数字, 数值(通过pdu_get获取), 单位]
+        rows = [
+            # 16个电芯电压数据
+            [u"Cell 1 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL1_VOL_60),
+            self.pdu_get(PDUID.REAL_BMS_CELL1_VOL_60),
+            UNIT_MV],
+            [u"Cell 2 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL2_VOL_61),
+            self.pdu_get(PDUID.REAL_BMS_CELL2_VOL_61),
+            UNIT_MV],
+            [u"Cell 3 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL3_VOL_62),
+            self.pdu_get(PDUID.REAL_BMS_CELL3_VOL_62),
+            UNIT_MV],
+            [u"Cell 4 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL4_VOL_63),
+            self.pdu_get(PDUID.REAL_BMS_CELL4_VOL_63),
+            UNIT_MV],
+            [u"Cell 5 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL5_VOL_64),
+            self.pdu_get(PDUID.REAL_BMS_CELL5_VOL_64),
+            UNIT_MV],
+            [u"Cell 6 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL6_VOL_65),
+            self.pdu_get(PDUID.REAL_BMS_CELL6_VOL_65),
+            UNIT_MV],
+            [u"Cell 7 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL7_VOL_66),
+            self.pdu_get(PDUID.REAL_BMS_CELL7_VOL_66),
+            UNIT_MV],
+            [u"Cell 8 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL8_VOL_67),
+            self.pdu_get(PDUID.REAL_BMS_CELL8_VOL_67),
+            UNIT_MV],
+            [u"Cell 9 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL9_VOL_68),
+            self.pdu_get(PDUID.REAL_BMS_CELL9_VOL_68),
+            UNIT_MV],
+            [u"Cell 10 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL10_VOL_69),
+            self.pdu_get(PDUID.REAL_BMS_CELL10_VOL_69),
+            UNIT_MV],
+            [u"Cell 11 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL11_VOL_70),
+            self.pdu_get(PDUID.REAL_BMS_CELL11_VOL_70),
+            UNIT_MV],
+            [u"Cell 12 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL12_VOL_71),
+            self.pdu_get(PDUID.REAL_BMS_CELL12_VOL_71),
+            UNIT_MV],
+            [u"Cell 13 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL13_VOL_72),
+            self.pdu_get(PDUID.REAL_BMS_CELL13_VOL_72),
+            UNIT_MV],
+            [u"Cell 14 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL14_VOL_73),
+            self.pdu_get(PDUID.REAL_BMS_CELL14_VOL_73),
+            UNIT_MV],
+            [u"Cell 15 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL15_VOL_74),
+            self.pdu_get(PDUID.REAL_BMS_CELL15_VOL_74),
+            UNIT_MV],
+            [u"Cell 16 Voltage",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL16_VOL_75),
+            self.pdu_get(PDUID.REAL_BMS_CELL16_VOL_75),
+            UNIT_MV],
+            # 电芯温度数据
+            [u"Cell 1-4 Temperature",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL1_TEMP_76),
+            self.pdu_get(PDUID.REAL_BMS_CELL1_TEMP_76),
+            UNIT_CELSIUS],
+            [u"Cell 5-8 Temperature",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL2_TEMP_77),
+            self.pdu_get(PDUID.REAL_BMS_CELL2_TEMP_77),
+            UNIT_CELSIUS],
+            [u"Cell 9-12 Temperature",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL3_TEMP_78),
+            self.pdu_get(PDUID.REAL_BMS_CELL3_TEMP_78),
+            UNIT_CELSIUS],
+            [u"Cell 13-16 Temperature",
+            extract_trailing_numbers(PDUID.REAL_BMS_CELL4_TEMP_79),
+            self.pdu_get(PDUID.REAL_BMS_CELL4_TEMP_79),
+            UNIT_CELSIUS],
+        ]
+        
+        # 管理员权限下添加额外的BMS数据
         if is_admin:
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_VOL_TTL_80,
-                         u"Voltage Sum (Total Of All Cells)",
-                         unit=UNIT_MV))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_MSFT_TEMP_81,
-                         u"MOSFET Temperature BMS",
-                         unit=UNIT_CELSIUS))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_VOL_OUT_82_83,
-                         u"Voltage Out",
-                         unit=UNIT_MV))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_FULL_CAP_84_85,
-                         u"Battery Full Capacity",
-                         unit=UNIT_AH))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_DESIGN_CAP_86_87,
-                         u"Battery Capacity",
-                         unit=UNIT_AH))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_REMAIN_CAP_88_89,
-                         u"Battery Remaining Capacity",
-                         unit=UNIT_AH))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_STATUS12_90, u"Battery Status 1-2"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_STATUS34_91, u"Battery Status 3-4"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_STATUS56_92, u"Battery Status 5-6"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_STATUS7_93, u"Battery Status 7"))
-            items.append(ItemInfo(PDUID.REAL_BMS_WARNING_94, u"Warning 1,2"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_BAT_CURR_95, u"Battery Current"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_BAT_CYCLE_96,
-                         u"Number Of Full Cycles"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_CELL_NUM_97,
-                         u"Number Of Battery Cells In Pack"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_FW_98, u"BMS Firmware Version"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_CHG_PER_100,
-                         u"Battery SOC",
-                         unit=UNIT_PERCENT))
-            # items.append(
-            #     ItemInfo(PDUID.REAL_BMS_BAT_CAP_101_102,
-            #              u"Battery Capacity",
-            #              unit=UNIT_MAH))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_TMP_MAX_103,
-                         u"Temperature Max Value",
-                         unit=UNIT_CELSIUS))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_TMP_MIN_104,
-                         u"Temperature Min Value",
-                         unit=UNIT_CELSIUS))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_DCHG_KWH_105,
-                         u"Battery Discharge Energy Total",
-                         unit=UNIT_KWH))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_CHG_KWH_106,
-                         u"Battery Charge Energy Total",
-                         unit=UNIT_KWH))
-            items.append(ItemInfo(PDUID.REAL_BMS_SN_110_114, u"Slave SN"))
-            items.append(
-                ItemInfo(PDUID.REAL_BMS_USB_STICK_115,
-                         u"USB stick In Battery"))
-        return items
+            admin_rows = [
+                [u"Voltage Sum (Total Of All Cells)",
+                extract_trailing_numbers(PDUID.REAL_BMS_VOL_TTL_80),
+                self.pdu_get(PDUID.REAL_BMS_VOL_TTL_80),
+                UNIT_MV],
+                [u"MOSFET Temperature BMS",
+                extract_trailing_numbers(PDUID.REAL_BMS_MSFT_TEMP_81),
+                self.pdu_get(PDUID.REAL_BMS_MSFT_TEMP_81),
+                UNIT_CELSIUS],
+                [u"Voltage Out",
+                extract_trailing_numbers(PDUID.REAL_BMS_VOL_OUT_82_83),
+                self.pdu_get(PDUID.REAL_BMS_VOL_OUT_82_83),
+                UNIT_MV],
+                [u"Battery Full Capacity",
+                extract_trailing_numbers(PDUID.REAL_BMS_FULL_CAP_84_85),
+                self.pdu_get(PDUID.REAL_BMS_FULL_CAP_84_85),
+                UNIT_AH],
+                [u"Battery Capacity",
+                extract_trailing_numbers(PDUID.REAL_BMS_DESIGN_CAP_86_87),
+                self.pdu_get(PDUID.REAL_BMS_DESIGN_CAP_86_87),
+                UNIT_AH],
+                [u"Battery Remaining Capacity",
+                extract_trailing_numbers(PDUID.REAL_BMS_REMAIN_CAP_88_89),
+                self.pdu_get(PDUID.REAL_BMS_REMAIN_CAP_88_89),
+                UNIT_AH],
+                [u"Battery Status 1-2",
+                extract_trailing_numbers(PDUID.REAL_BMS_STATUS12_90),
+                self.pdu_get(PDUID.REAL_BMS_STATUS12_90),
+                ""],  # 无单位
+                [u"Battery Status 3-4",
+                extract_trailing_numbers(PDUID.REAL_BMS_STATUS34_91),
+                self.pdu_get(PDUID.REAL_BMS_STATUS34_91),
+                ""],  # 无单位
+                [u"Battery Status 5-6",
+                extract_trailing_numbers(PDUID.REAL_BMS_STATUS56_92),
+                self.pdu_get(PDUID.REAL_BMS_STATUS56_92),
+                ""],  # 无单位
+                [u"Battery Status 7",
+                extract_trailing_numbers(PDUID.REAL_BMS_STATUS7_93),
+                self.pdu_get(PDUID.REAL_BMS_STATUS7_93),
+                ""],  # 无单位
+                [u"Warning 1,2",
+                extract_trailing_numbers(PDUID.REAL_BMS_WARNING_94),
+                self.pdu_get(PDUID.REAL_BMS_WARNING_94),
+                ""],  # 无单位
+                [u"Battery Current",
+                extract_trailing_numbers(PDUID.REAL_BMS_BAT_CURR_95),
+                self.pdu_get(PDUID.REAL_BMS_BAT_CURR_95),
+                ""],  # 无单位（可根据实际情况补充，如UNIT_A）
+                [u"Number Of Full Cycles",
+                extract_trailing_numbers(PDUID.REAL_BMS_BAT_CYCLE_96),
+                self.pdu_get(PDUID.REAL_BMS_BAT_CYCLE_96),
+                ""],  # 无单位
+                [u"Number Of Battery Cells In Pack",
+                extract_trailing_numbers(PDUID.REAL_BMS_CELL_NUM_97),
+                self.pdu_get(PDUID.REAL_BMS_CELL_NUM_97),
+                ""],  # 无单位
+                [u"BMS Firmware Version",
+                extract_trailing_numbers(PDUID.REAL_BMS_FW_98),
+                self.pdu_get(PDUID.REAL_BMS_FW_98),
+                ""],  # 无单位
+                [u"Battery SOC",
+                extract_trailing_numbers(PDUID.REAL_BMS_CHG_PER_100),
+                self.pdu_get(PDUID.REAL_BMS_CHG_PER_100),
+                UNIT_PERCENT],
+                [u"Temperature Max Value",
+                extract_trailing_numbers(PDUID.REAL_BMS_TMP_MAX_103),
+                self.pdu_get(PDUID.REAL_BMS_TMP_MAX_103),
+                UNIT_CELSIUS],
+                [u"Temperature Min Value",
+                extract_trailing_numbers(PDUID.REAL_BMS_TMP_MIN_104),
+                self.pdu_get(PDUID.REAL_BMS_TMP_MIN_104),
+                UNIT_CELSIUS],
+                [u"Battery Discharge Energy Total",
+                extract_trailing_numbers(PDUID.REAL_BMS_DCHG_KWH_105),
+                self.pdu_get(PDUID.REAL_BMS_DCHG_KWH_105),
+                UNIT_KWH],
+                [u"Battery Charge Energy Total",
+                extract_trailing_numbers(PDUID.REAL_BMS_CHG_KWH_106),
+                self.pdu_get(PDUID.REAL_BMS_CHG_KWH_106),
+                UNIT_KWH],
+                [u"Slave SN",
+                extract_trailing_numbers(PDUID.REAL_BMS_SN_110_114),
+                self.pdu_get(PDUID.REAL_BMS_SN_110_114),
+                ""],  # 无单位
+                [u"USB stick In Battery",
+                extract_trailing_numbers(PDUID.REAL_BMS_USB_STICK_115),
+                self.pdu_get(PDUID.REAL_BMS_USB_STICK_115),
+                ""],  # 无单位
+            ]
+            rows.extend(admin_rows)
+        
+        # 返回TableInfo对象，和get_lbms_bcu_info保持一致
+        return TableInfo(rows=rows)
+
+    
 
     def get_meter_info(self):
         '''return: [ItemInfo]'''

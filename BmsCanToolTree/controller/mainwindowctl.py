@@ -640,13 +640,13 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def _setup_body(self):
         self.treeWidget.currentChanged.connect(self._on_tab_changed)
         self._setup_home_tab()
-        # self.setup_multi_level_tree()
+        self.setup_multi_level_tree()
         # self._setup_test_tab()
         # self._setup_summarized_information_tab()
         self._setup_lbms_tab()
         self._setup_bms_tab()
-        self._setup_parallel_tab()
-        self._setup_meter_tab()
+        # self._setup_parallel_tab()
+        # self._setup_meter_tab()
         self.collapse_all_items(self.treeWidget.tree.invisibleRootItem())
 
 

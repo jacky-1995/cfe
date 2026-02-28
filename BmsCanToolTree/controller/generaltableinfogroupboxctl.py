@@ -33,8 +33,9 @@ class GeneralTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
                 all_rows.extend(rows)
             headers = all_headers if all_headers is not None else []
             rows = all_rows
-
-        self._table_box = tablegroupboxctl.TableGroupBox(headers, rows, edit_columns=[0, 2])
+        # , edit_columns=[0, 2]
+        
+        self._table_box = tablegroupboxctl.TableGroupBox(headers, rows,edit_columns=[0,2])
         self._table_box.setTitle(QCoreApplication.translate("object", u"综合信息", None))
         self.verticalLayout_2.addWidget(self._table_box)
 
