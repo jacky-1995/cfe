@@ -5,6 +5,7 @@ from handler import acmdhandler, timehandler
 from protocol.onephaseprotocol import Protocol, PDUID, find_pduid_pos
 from bean.iteminfo import DEF_VAL_TEXT, ItemInfo, VTYPE, DEF_BUTTON_TEXT,DATETIME_F_HH_MM,DEF_BUTTON_TEXT_RESTORE
 from bean.alarminfo import ID_DEV_FAULT_START, ID_DEV_WARNING_START, REV_ALARM_NUM, ID_DEV_HBMS_FAULT_START,ID_DEV_BDC_FAULT_START, Alarm, ALARM_TYPE
+from bean.tableinfo import TableInfo, CTYPE
 from handler import confighandler as cfg
 from util import trans
 from bidict import bidict
@@ -675,7 +676,9 @@ class Processor(ainverterprocessor.Processor):
         items.append(ItemInfo(PDUID.REAL_BASE_CHIP4_VER_412_415, u"Chip4 Software Version", unit=UNIT_V))
         items.append(ItemInfo(PDUID.REAL_BASE_CHIP5_VER_416_419, u"Chip5 Software Version", unit=UNIT_V))
         items = self.random_select_items(items, 5)
-        return Processor.make_table_from_items(self, items)
+        headers, rows = Processor.make_table_from_items(self, items)
+        info = TableInfo(headers=headers,rows=rows)
+        return info
     
     def get_power_flow_info(self):
         '''return: [ItemInfo]'''

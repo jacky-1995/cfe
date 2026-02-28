@@ -21,21 +21,21 @@ class GeneralTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
         self.setStyleSheet('QGroupBox{background:transparent}')
 
         # 根据 device_names 类型获取数据
-        if isinstance(self.device_names, str):
-            headers, rows = self._processor.get_summarized_information_table_data(self.device_names)
-        else:  # 列表
-            all_headers = None
-            all_rows = []
-            for dev in self.device_names:
-                headers, rows = self._processor.get_summarized_information_table_data(dev)
-                if all_headers is None:
-                    all_headers = headers
-                all_rows.extend(rows)
-            headers = all_headers if all_headers is not None else []
-            rows = all_rows
+        # if isinstance(self.device_names, str):
+        #     headers, rows = self._processor.get_summarized_information_table_data(self.device_names)
+        # else:  # 列表
+        #     all_headers = None
+        #     all_rows = []
+        #     for dev in self.device_names:
+        #         headers, rows = self._processor.get_summarized_information_table_data(dev)
+        #         if all_headers is None:
+        #             all_headers = headers
+        #         all_rows.extend(rows)
+        #     headers = all_headers if all_headers is not None else []
+        #     rows = all_rows
         # , edit_columns=[0, 2]
-        
-        self._table_box = tablegroupboxctl.TableGroupBox(headers, rows,edit_columns=[0,2])
+        info = self._processor.get_summarized_information_table_data(self.device_names)
+        self._table_box = tablegroupboxctl.TableGroupBox(info,edit_columns=[0,2])
         self._table_box.setTitle(QCoreApplication.translate("object", u"综合信息", None))
         self.verticalLayout_2.addWidget(self._table_box)
 
@@ -45,14 +45,16 @@ class GeneralTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
         if not self._processor.stop_poll:
             if self._processor.pdu_set(PDUID.POLL_PARM_0_59):
                 pass
-
-            # 根据 device_names 类型获取最新数据
+            
+            # # 根据 device_names 类型获取最新数据
             if isinstance(self.device_names, str):
-                _, rows = self._processor.get_summarized_information_table_data(self.device_names)
+                info = self._processor.get_summarized_information_table_data(self.device_names)
+                rows = info.rows
             else:
                 all_rows = []
                 for dev in self.device_names:
-                    _, rows = self._processor.get_summarized_information_table_data(dev)
+                    info = self._processor.get_summarized_information_table_data(dev)
+                    rows = info.rows
                     all_rows.extend(rows)
                 rows = all_rows
 
