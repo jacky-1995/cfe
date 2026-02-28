@@ -566,7 +566,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._setup_lbms_tab()
         self._setup_bms_tab()
         self._setup_parallel_tab()
-        self._setup_meter_tab()
+        # self._setup_meter_tab()
 
     def _update_tx_rx(self):
         self._frame_sb_tx_rx.update_ui(self._processor.tx_count,

@@ -212,10 +212,14 @@ class Ui_MainWindow(object):
         self.tabHome.setObjectName(u"tabHome")
         self.gridLayout = QGridLayout(self.tabHome)
         self.gridLayout.setObjectName(u"gridLayout")
-        self.verticalLayoutLeft = QVBoxLayout()
+        # left panel widget with fixed width
+        self.leftWidget = QWidget(self.tabHome)
+        self.leftWidget.setObjectName(u"leftWidget")
+        self.leftWidget.setFixedWidth(250)
+        self.verticalLayoutLeft = QVBoxLayout(self.leftWidget)
         self.verticalLayoutLeft.setObjectName(u"verticalLayoutLeft")
 
-        self.gridLayout.addLayout(self.verticalLayoutLeft, 0, 0, 1, 1)
+        self.gridLayout.addWidget(self.leftWidget, 0, 0, 1, 1)
 
         self.verticalLayoutRight = QVBoxLayout()
         self.verticalLayoutRight.setObjectName(u"verticalLayoutRight")

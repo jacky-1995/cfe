@@ -19,9 +19,9 @@ class TableInfo:
     types are inspected automatically.
     """
     def __init__(self,
-                 headers: list[str]=[u"Name", u"Value"],
+                 headers: list[str]=[u"Name", u"Address", u"Value", u"Unit"],
                  rows: list[list] | None = None,
-                 types: list[CTYPE] = [CTYPE.TEXT, CTYPE.FLOAT]):
+                 types: list[CTYPE] = [CTYPE.TEXT,CTYPE.INT, CTYPE.FLOAT, CTYPE.TEXT]):
         self._headers = headers
         self._rows = rows or []
         self._types = types or []
