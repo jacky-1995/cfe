@@ -592,7 +592,7 @@ class Processor(ainverterprocessor.Processor):
         This method is a classmethod to allow reuse in other controllers
         without duplicating formatting logic.
         '''
-        headers = [u"Name", u"Address", u"Value", u"Unit"]
+        headers = [u"Name", u"Address", u"Value", u"Unit", u"Max", u"Min"]
         rows = []
         count = 0
 
@@ -624,7 +624,7 @@ class Processor(ainverterprocessor.Processor):
                 except Exception:
                     addr = ''
 
-            rows.append([it.label, addr, disp, it.unit])
+            rows.append([it.label, addr, disp, it.unit, it.max_val, it.min_val])
             # count += 1
             # if count >= max_rows:
             #     break
@@ -639,23 +639,42 @@ class Processor(ainverterprocessor.Processor):
             items = []
         return Processor.make_table_from_items(self, items)
 
+    # 随机抽选函数
+    def random_select_items(self,items: list[ItemInfo], select_count: int) -> list[ItemInfo]:
+        import random
+        """
+        从 ItemInfo 列表中随机抽选指定数量的元素
+        
+        Args:
+            items: ItemInfo 列表
+            select_count: 要抽取的数量
+        
+        Returns:
+            随机选中的 ItemInfo 列表
+        """
+        # 处理边界情况：如果抽取数量大于列表长度，返回全部元素
+        if select_count >= len(items):
+            return items.copy()
+        # 随机抽取指定数量的元素（不重复）
+        return random.sample(items, select_count)
     def get_summarized_information_table_data(self, machine_type: str = cfg.get_device_name()):
         '''return: [ItemInfo]'''
         items = []
         # Device_Type = self.pdu_get(PDUID.PARM_BASE_DTC_0)
         # base
-        items.append(ItemInfo(PDUID.NULL, u"System Info", type=VTYPE.TITLE))
-        items.append(ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_CAPCITY, u"Model"))
+        items.append(ItemInfo(PDUID.NULL, u"System Info", type=VTYPE.TITLE, unit=UNIT_V))
+        items.append(ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_CAPCITY, u"Model", unit=UNIT_V))
         items.append(
-            ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_SAFETY, u"Certification"))
-        items.append(ItemInfo(PDUID.PARM_BASE_INV_SN_13_17, u"Serial Number", length=10))
-        items.append(ItemInfo(PDUID.PARM_PT_SW_VER_84_86, u"Software Version"))
-        items.append(ItemInfo(PDUID.VIRTUAL_FW_VER, u"Firmware Version"))
-        items.append(ItemInfo(PDUID.REAL_BASE_ARM_FW_VER_400_403, u"Chip1 Software Version"))
-        items.append(ItemInfo(PDUID.REAL_BASE_AC_DSP_FW_VER_404_407, u"Chip2 Software Version"))
-        items.append(ItemInfo(PDUID.REAL_BASE_DC_DSP_FW_VER_408_411, u"Chip3 Software Version"))
-        items.append(ItemInfo(PDUID.REAL_BASE_CHIP4_VER_412_415, u"Chip4 Software Version"))
-        items.append(ItemInfo(PDUID.REAL_BASE_CHIP5_VER_416_419, u"Chip5 Software Version"))
+            ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_SAFETY, u"Certification", unit=UNIT_V))
+        items.append(ItemInfo(PDUID.PARM_BASE_INV_SN_13_17, u"Serial Number", unit=UNIT_V, length=10))
+        items.append(ItemInfo(PDUID.PARM_PT_SW_VER_84_86, u"Software Version", unit=UNIT_V))
+        items.append(ItemInfo(PDUID.VIRTUAL_FW_VER, u"Firmware Version", unit=UNIT_V))
+        items.append(ItemInfo(PDUID.REAL_BASE_ARM_FW_VER_400_403, u"Chip1 Software Version", unit=UNIT_V))
+        items.append(ItemInfo(PDUID.REAL_BASE_AC_DSP_FW_VER_404_407, u"Chip2 Software Version", unit=UNIT_V))
+        items.append(ItemInfo(PDUID.REAL_BASE_DC_DSP_FW_VER_408_411, u"Chip3 Software Version", unit=UNIT_V))
+        items.append(ItemInfo(PDUID.REAL_BASE_CHIP4_VER_412_415, u"Chip4 Software Version", unit=UNIT_V))
+        items.append(ItemInfo(PDUID.REAL_BASE_CHIP5_VER_416_419, u"Chip5 Software Version", unit=UNIT_V))
+        items = self.random_select_items(items, 5)
         return Processor.make_table_from_items(self, items)
     
     def get_power_flow_info(self):
