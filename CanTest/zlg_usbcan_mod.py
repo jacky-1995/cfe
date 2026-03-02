@@ -223,7 +223,7 @@ class USBCANDevice:
 
 # ===================== 使用示例 =====================
 if __name__ == "__main__":
-    can = USBCANDevice(device_index=1, channel=0, baud_rate="500K")
+    can = USBCANDevice(device_index=0, channel=0, baud_rate="500K")
     try:
         print("CAN设备已准备就绪")
 
