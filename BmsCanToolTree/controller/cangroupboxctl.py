@@ -11,12 +11,44 @@ class CanBox(QGroupBox, Ui_CanGroupBox):
         super().__init__()
         self.setupUi(self)
         ports = cancmdhandler.get_ports()
+        canIndexList= [str(i) for i in range(0,9)]
+        canDeviceModelList= ["BMS_16S_MOS"]
+        canDeviceAddressList= [str(i) for i in range(0,32)]
         self.comboBoxCanModel.addItems(ports)
+        self.comboBoxCanIndex.addItems(canIndexList)
+        self.comboBoxDeviceModel.addItems(canDeviceModelList)
+        self.comboBoxDeviceAddress.addItems(canDeviceAddressList)
+
         if cfg.get_can_model() in ports:
             self.comboBoxCanModel.setCurrentText(cfg.get_can_model())
         else:
             cfg.set_can_model(self.comboBoxCanModel.currentText())
+
+        # 补齐 Can Index
+        if cfg.get_can_index() in canIndexList:
+            self.comboBoxCanIndex.setCurrentText(cfg.get_can_index())
+        else:
+            cfg.set_can_index(self.comboBoxCanIndex.currentText())
+
+            
+        # 补齐 Can Device Model
+        if cfg.get_can_device_model() in canDeviceModelList:
+            self.comboBoxDeviceModel.setCurrentText(cfg.get_can_device_model())
+        else:
+            cfg.set_can_device_model(self.comboBoxDeviceModel.currentText())
+
+
+        # 补齐 Can Device Address
+        if cfg.get_can_device_address() in canDeviceAddressList:
+            self.comboBoxDeviceAddress.setCurrentText(cfg.get_can_device_address())
+        else:
+            cfg.set_can_device_address(self.comboBoxDeviceAddress.currentText())
+
         self.comboBoxCanModel.currentIndexChanged.connect(self._on_can_model_changed)
+        self.comboBoxCanIndex.currentIndexChanged.connect(self._on_can_index_changed)
+        self.comboBoxDeviceAddress.currentIndexChanged.connect(self._on_can_device_address_changed)
+        self.comboBoxDeviceModel.currentIndexChanged.connect(self._on_can_device_model_changed)
+        
         # self.comboBoxBaud.addItems(
         #     ['2400', '4800', '9600', '19200', '38400', '115200'])
         # self.comboBoxBaud.setCurrentText(
@@ -25,20 +57,27 @@ class CanBox(QGroupBox, Ui_CanGroupBox):
         # self.comboBoxDataBits.addItems(['7', '8'])
         # self.comboBoxDataBits.setCurrentText('8')
         # self.comboBoxDataBits.setEnabled(False)
-        self.comboBoxCanIndex.addItems([str(i) for i in range(0,9)])
-        self.comboBoxDeviceAddress.addItems([str(i) for i in range(0,32)])
         # self.comboBoxStopBits.setCurrentText('1')
         # self.comboBoxStopBits.setEnabled(False)
         # self.comboBoxParity.addItems(['None', 'Odd', 'Even', 'Space'])
         # self.comboBoxParity.setCurrentText('None')
         # self.comboBoxParity.setEnabled(False)
 
+
+
     def _on_can_model_changed(self):
         cfg.set_can_model(self.comboBoxCanModel.currentText())
         
-    def _on_port_changed(self):
-        pass
-        # cfg.set_can_port(self.comboBoxPort.currentText())
+
+    def _on_can_index_changed(self):
+        cfg.set_can_index(self.comboBoxCanIndex.currentText())
+
+    def _on_can_device_model_changed(self):
+        cfg.set_can_device_model(self.comboBoxDeviceModel.currentText())
+
+    def _on_can_device_address_changed(self):
+        cfg.set_can_device_address(self.comboBoxDeviceAddress.currentText())
+
 
 
 if __name__ == "__main__":

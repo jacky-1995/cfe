@@ -507,14 +507,31 @@ def is_bdc6_enabled():
 def set_bdc6_enabled(val: bool):
     _obj['device']['bdc6']['enabled'] = val
 
-
-# Can
+# CAN相关配置
 def get_can_model():
     return _obj['can']['model']
+
+def get_can_index():
+    return _obj['can']['index']
+
+def get_can_device_model():
+    return _obj['can']['device']['model']
+
+def get_can_device_address():
+    print("这里", _obj['can'])
+    return _obj['can']['device']['address']
 
 def set_can_model(value):
     _obj['can']['model'] = value
 
+def set_can_index(value):
+    _obj['can']['index'] = value
+
+def set_can_device_model(value):
+    _obj['can']['device']['model'] = value
+
+def set_can_device_address(value):
+    _obj['can']['device']['address'] = value
 
 if __name__ == "__main__":
     _CONF_FILE_NAME = "D:\jacky\CFE\MonitorBusDemo\settings.json"

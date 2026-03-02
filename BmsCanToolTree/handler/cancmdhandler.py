@@ -220,7 +220,7 @@ class Handler(canacmdhandler.Handler):
 
 if __name__ == '__main__':
     ports = get_ports()
-    handler = Handler(device_index=1, channel=0, baud_rate="500K")
+    handler = Handler(device_index=0, channel=0, baud_rate="500K")
         # 打开设备
     handler.open()
     # 初始化通道
