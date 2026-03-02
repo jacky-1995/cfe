@@ -14,10 +14,14 @@ class CANError(Exception):
     pass
 
 def get_ports():
-    plist = serial.tools.list_ports.comports()
-    port_name = []
-    if len(plist) > 0:
-        port_name = [item[0] for item in plist]
+    port_name = [
+        "USBCAN1 (I+)",
+        "USBCAN1 (I+)",
+        "USBCAN2 (II+)",
+        "USBCAN2A",
+        "USBCAN_E_U",
+        "USBCAN_2E_U"
+    ]
     return port_name
 
 
