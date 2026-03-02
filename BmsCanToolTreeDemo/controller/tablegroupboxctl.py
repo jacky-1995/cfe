@@ -90,11 +90,11 @@ class TableGroupBox(QGroupBox):
                         if cell_type == CTYPE.INT:
                             text = str(int(value))
                         elif cell_type == CTYPE.FLOAT:
-                            text = f"{float(value):.3f}"
+                            text = f"{float(value):.1f}"
                         elif cell_type == CTYPE.TEXT or cell_type is None:
                             # fall back to automatic typing
                             if isinstance(value, float):
-                                text = f"{value:.3f}"
+                                text = f"{value:.1f}"
                             else:
                                 text = str(value)
                         else:

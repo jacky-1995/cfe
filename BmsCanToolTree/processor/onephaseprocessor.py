@@ -605,18 +605,24 @@ class Processor(ainverterprocessor.Processor):
             except Exception:
                 val = None
 
-            disp = ''
+            # 初始化 disp 为 '0'（如果需要字符串类型）或 0（数值类型），根据你的实际使用场景选择
+            # 推荐用字符串 '0'，因为正常逻辑下 disp 是字符串格式（如 "12.34"、"56"）
+            disp = '0'  # 核心：初始值直接设为目标值，而非临时 0
             if val is not None:
                 try:
                     if getattr(it, 'decimals', 0):
+                        # 有小数位配置时，按格式处理
                         disp = f"{val / (10 ** it.decimals):.{it.decimals}f}"
                     else:
+                        # 无小数位配置时，转为字符串
                         disp = str(val)
                 except Exception:
-                    disp = str(val)
+                    # 处理过程中出现异常（如数值计算错误），强制设为 '0'
+                    disp = '0'
+
+            # 若 val 为 None，不进入 if 分支，disp 保持初始的 '0'
                 # if it.unit:
                 #     disp = f"{disp} {it.unit}"
-
             addr = ''
             if include_pos:
                 try:
@@ -624,7 +630,6 @@ class Processor(ainverterprocessor.Processor):
                     addr = str(pos) if pos is not None else ''
                 except Exception:
                     addr = ''
-
             rows.append([it.label, addr, disp, it.unit, it.max_val, it.min_val])
             # count += 1
             # if count >= max_rows:
@@ -844,11 +849,11 @@ class Processor(ainverterprocessor.Processor):
                 [u"Bat charge current",
                 extract_trailing_numbers(PDUID.REAL_LBMS_BCU_REQUEST_CHG_CURR_62),
                 self.pdu_get(PDUID.REAL_LBMS_BCU_REQUEST_CHG_CURR_62),
-                UNIT_MAH],
+                UNIT_MAH,0,100],
                 [u"Bat discharge current",
                 extract_trailing_numbers(PDUID.REAL_LBMS_BCU_REQUEST_DISCHG_CURR_63),
                 self.pdu_get(PDUID.REAL_LBMS_BCU_REQUEST_DISCHG_CURR_63),
-                UNIT_MAH],
+                UNIT_MAH,0,100],
             ]
             return TableInfo(rows=rows)
 

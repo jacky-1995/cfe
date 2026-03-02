@@ -9,6 +9,7 @@ from typing import Optional, List, Union, Any, Iterable
 from bean.tableinfo import TableInfo, CTYPE
 
 
+
 class RowEditDialog(QDialog):
     """A dialog that presents input fields for each column of a row,
         with dynamic range constraints if 'Max' and 'Min' columns exist.
@@ -51,7 +52,7 @@ class RowEditDialog(QDialog):
             if cell_type == CTYPE.INT:
                 spin = QSpinBox()
                 spin.setRange(-10**9, 10**9)
-                if value is not None:
+                if value not in [None,""]:
                     spin.setValue(int(value))
                 widget = spin
                 # Remember Max/Min spinboxes for later connections
@@ -62,13 +63,13 @@ class RowEditDialog(QDialog):
             elif cell_type == CTYPE.FLOAT:
                 dspin = QDoubleSpinBox()
                 dspin.setRange(-10**9, 10**9)
-                dspin.setDecimals(3)
-                if value is not None:
+                dspin.setDecimals(0)
+                if value not in [None,""]:
                     dspin.setValue(float(value))
                 widget = dspin
             else:  # TEXT or unknown
                 edit = QLineEdit()
-                if value is not None:
+                if value not in [None,""]:
                     edit.setText(str(value))
                 widget = edit
 
@@ -149,6 +150,7 @@ class RowEditDialog(QDialog):
                 new_row.append(inp.text())
         return new_row
 
+
 class _TableModel(QAbstractTableModel):
     def __init__(self, headers, rows=None, types=None, parent=None):
         super().__init__(parent)
@@ -175,10 +177,10 @@ class _TableModel(QAbstractTableModel):
             if cell_type == CTYPE.INT:
                 return str(int(value))
             elif cell_type == CTYPE.FLOAT:
-                return f"{float(value):.3f}"
+                return f"{float(value):.0f}"
             elif cell_type == CTYPE.TEXT or cell_type is None:
                 if isinstance(value, float):
-                    return f"{value:.3f}"
+                    return f"{value:.0f}"
                 return str(value)
             else:
                 return str(value)
@@ -329,15 +331,18 @@ class TableGroupBox(QGroupBox):
             self._rows[row] = dialog.get_data()
             self.update_data(self._rows)
 
+
 if __name__ == "__main__":
     # quick standalone test with random data using TableInfo bean
     import random
 
     app = QApplication(sys.argv)
+    
+    # 修正：headers、rows、types 列数一致（3列）
     headers = ["Index", "Random Int", "Random Float"]
     rows = [[i, random.randint(0, 100), random.random()] for i in range(5)]
-    # from bean.tableinfo import TableInfo, CTYPE # 已在上方模拟定义
-    info = TableInfo(rows=rows, types=[CTYPE.INT, CTYPE.INT, CTYPE.FLOAT])
+    info = TableInfo(headers=headers, rows=rows, types=[CTYPE.INT, CTYPE.INT, CTYPE.FLOAT])
+    
     # 测试：只允许编辑第1列和第2列 (索引1和2)，第0列(Index)将显示为禁用
     widget = TableGroupBox(info, edit_columns=[1, 2])
     
