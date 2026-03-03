@@ -1,5 +1,5 @@
 from handler import confighandler as cfg
-from handler import serialcmdhandler
+from handler import serialcmdhandler,cancmdhandler
 from protocol import onephaseprotocol,threephaseprotocol
 from processor import onephaseprocessor,threephaseprocessor
 

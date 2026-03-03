@@ -269,12 +269,13 @@ def get_prompt_timeout():
     return _obj['system']['promptTimeoutSec']
 
 
+
 def get_serial_port():
-    return _obj['serial']['port']
+    return _obj['communicationProtocol']['serial']['port']
 
 
 def set_serial_port(value):
-    _obj['serial']['port'] = value
+    _obj['communicationProtocol']['serial']['port'] = value
 
 
 def get_device_name():
@@ -290,10 +291,10 @@ def set_dtc_name(value):
     _obj['device']['dtc'] = value
 
 def get_serial_baudrate():
-    return _obj['serial']['baudrate']
+    return _obj['communicationProtocol']['serial']['baudrate']
 
 def set_serial_baudrate(value):
-    _obj['serial']['baudrate'] = value
+    _obj['communicationProtocol']['serial']['baudrate'] = value
 
 def get_device_id():
     return _obj['device']['slaveId']
@@ -509,29 +510,34 @@ def set_bdc6_enabled(val: bool):
 
 # CAN相关配置
 def get_can_model():
-    return _obj['can']['model']
+    return _obj['communicationProtocol']['can']['model']
 
 def get_can_index():
-    return _obj['can']['index']
+    return _obj['communicationProtocol']['can']['index']
 
 def get_can_device_model():
-    return _obj['can']['device']['model']
+    return _obj['communicationProtocol']['can']['device']['model']
 
 def get_can_device_address():
-    print("这里", _obj['can'])
-    return _obj['can']['device']['address']
+    return _obj['communicationProtocol']['can']['device']['address']
 
 def set_can_model(value):
-    _obj['can']['model'] = value
+    _obj['communicationProtocol']['can']['model'] = value
 
 def set_can_index(value):
-    _obj['can']['index'] = value
+    _obj['communicationProtocol']['can']['index'] = value
 
 def set_can_device_model(value):
-    _obj['can']['device']['model'] = value
+    _obj['communicationProtocol']['can']['device']['model'] = value
 
 def set_can_device_address(value):
-    _obj['can']['device']['address'] = value
+    _obj['communicationProtocol']['can']['device']['address'] = value
+
+def get_communication_protocol():
+    return _obj['communicationProtocol']['communicationProtocolType']
+
+def set_communication_protocol(value):
+    _obj['communicationProtocol']['communicationProtocolType'] = value
 
 if __name__ == "__main__":
     _CONF_FILE_NAME = "D:\jacky\CFE\MonitorBusDemo\settings.json"

@@ -79,11 +79,13 @@ class ConnectDialog(QDialog, Ui_ConnectDialog):
         """切换通信类型，优化布局更新逻辑"""
         if button == self.radio_rs485:
             # 显示RS485组件，隐藏CAN组件
+            comm_type = "modbus"
             self.device_group.show()
             self.serial_group.show()
             self.can_group.hide()
         elif button == self.radio_can:
             # 显示CAN组件，隐藏RS485组件
+            comm_type = "can"
             self.device_group.hide()
             self.serial_group.hide()
             self.can_group.show()
@@ -93,7 +95,10 @@ class ConnectDialog(QDialog, Ui_ConnectDialog):
         self.content_container.adjustSize()   # 调整容器大小
         self.verticalLayout.update()          # 更新主布局
         self.adjustSize()                     # 调整对话框整体大小
+        self._save_comm_type_changed(comm_type)
     
+    def _save_comm_type_changed(self,comm_type):
+        cfg.set_communication_protocol(comm_type)
 
 
     def _on_apply_click(self):
