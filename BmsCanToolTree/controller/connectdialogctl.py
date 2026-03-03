@@ -99,6 +99,7 @@ class ConnectDialog(QDialog, Ui_ConnectDialog):
     
     def _save_comm_type_changed(self,comm_type):
         cfg.set_communication_protocol(comm_type)
+        cfg.save()
 
 
     def _on_apply_click(self):

@@ -812,6 +812,7 @@ class ZCAN(object):
         except:
             print("Exception on ZCAN_ReadChannelErrInfo!")
             raise
+    def setPort(self,value):pass
 
     # 获取通道状态
     def ReadChannelStatus(self, chn_handle):

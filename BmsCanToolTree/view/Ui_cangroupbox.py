@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'cangroupbox.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.1
+## Created by: Qt User Interface Compiler version 6.10.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -56,22 +56,32 @@ class Ui_CanGroupBox(object):
         self.label_4 = QLabel(CanGroupBox)
         self.label_4.setObjectName(u"label_4")
 
-        self.formLayout.setWidget(2, QFormLayout.ItemRole.LabelRole, self.label_4)
+        self.formLayout.setWidget(3, QFormLayout.ItemRole.LabelRole, self.label_4)
 
         self.comboBoxDeviceModel = QComboBox(CanGroupBox)
         self.comboBoxDeviceModel.setObjectName(u"comboBoxDeviceModel")
 
-        self.formLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.comboBoxDeviceModel)
+        self.formLayout.setWidget(3, QFormLayout.ItemRole.FieldRole, self.comboBoxDeviceModel)
 
         self.label_5 = QLabel(CanGroupBox)
         self.label_5.setObjectName(u"label_5")
 
-        self.formLayout.setWidget(3, QFormLayout.ItemRole.LabelRole, self.label_5)
+        self.formLayout.setWidget(4, QFormLayout.ItemRole.LabelRole, self.label_5)
 
         self.comboBoxDeviceAddress = QComboBox(CanGroupBox)
         self.comboBoxDeviceAddress.setObjectName(u"comboBoxDeviceAddress")
 
-        self.formLayout.setWidget(3, QFormLayout.ItemRole.FieldRole, self.comboBoxDeviceAddress)
+        self.formLayout.setWidget(4, QFormLayout.ItemRole.FieldRole, self.comboBoxDeviceAddress)
+
+        self.label_3 = QLabel(CanGroupBox)
+        self.label_3.setObjectName(u"label_3")
+
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.LabelRole, self.label_3)
+
+        self.comboBoxCanBaudRate = QComboBox(CanGroupBox)
+        self.comboBoxCanBaudRate.setObjectName(u"comboBoxCanBaudRate")
+
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.comboBoxCanBaudRate)
 
 
         self.verticalLayout.addLayout(self.formLayout)
@@ -89,5 +99,6 @@ class Ui_CanGroupBox(object):
         self.label.setText(QCoreApplication.translate("CanGroupBox", u"Can Index :", None))
         self.label_4.setText(QCoreApplication.translate("CanGroupBox", u"Device Model :", None))
         self.label_5.setText(QCoreApplication.translate("CanGroupBox", u"Device Address :", None))
+        self.label_3.setText(QCoreApplication.translate("CanGroupBox", u"Baud Rate", None))
     # retranslateUi
 

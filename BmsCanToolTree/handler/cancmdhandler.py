@@ -24,6 +24,13 @@ def get_ports():
     ]
     return port_name
 
+def get_baud_rate():
+    port_name  = {
+            "250K": (0, 0x34),
+            "500K": (0, 0x1C),
+            "1M":   (0, 0x0E)
+        }
+    return port_name
 
 def common_check_func(buf: bytes, cmd: bytes = b''):
     if buf[-1:] == b'\r':
@@ -68,11 +75,7 @@ class Handler(canacmdhandler.Handler):
     def _init_channel(self):
         """初始化并启动CAN通道（内部方法）"""
         # 波特率时序参数表
-        baud_config = {
-            "250K": (0, 0x34),
-            "500K": (0, 0x1C),
-            "1M":   (0, 0x0E)
-        }
+        baud_config = get_baud_rate()
         if self.baud_rate not in baud_config:
             raise CANError(f"不支持的波特率：{self.baud_rate}")
 
@@ -209,6 +212,7 @@ class Handler(canacmdhandler.Handler):
     
 
     def open(self):
+        print(self.device_type, self.device_index,self.baud_rate,self.channel)
         """打开设备（内部方法）"""
         self._dev_handle = self._handler.OpenDevice(self.device_type, self.device_index, 0)
         if self._dev_handle == INVALID_DEVICE_HANDLE:
@@ -223,7 +227,7 @@ class Handler(canacmdhandler.Handler):
 
 
 if __name__ == '__main__':
-    ports = get_ports()
+    # ports = get_ports()
     handler = Handler(device_index=0, channel=0, baud_rate="500K")
         # 打开设备
     handler.open()

@@ -15,6 +15,9 @@ CFG_VERSION = "1.0.8"
 
 KEY_CFG_VERSION = "version"
 
+MODBUS = u"modbus"
+CAN = u"can"
+
 DEVICE_1_1 = u"SinglePhaseHybrid"
 DEVICE_3_3 = u"ThreePhaseHybrid"
 DEVICE_PCS = u"PCS"
@@ -158,9 +161,21 @@ _obj = {
         "port": "COM1",
         "baudrate": 9600
     },
-    "can": {
-        "model": "USBCAN1(I+)",
-        "index": 9600
+    "communicationProtocol": {
+        "communicationProtocolType": "can",
+        "serial": {
+            "port": "COM2",
+            "baudrate": 9600
+        },
+        "can": {
+            "model": "USBCAN1 (I+)",
+            "baudrate": "500K",
+            "index": "0",
+            "device": {
+                "model": "BMS_16S_MOS",
+                "address": "0"
+            }
+        }
     },
     "ui": {
         "refrashMs": 500
@@ -512,6 +527,9 @@ def set_bdc6_enabled(val: bool):
 def get_can_model():
     return _obj['communicationProtocol']['can']['model']
 
+def get_can_channel():
+    return _obj['communicationProtocol']['can']['index']
+
 def get_can_index():
     return _obj['communicationProtocol']['can']['index']
 
@@ -521,11 +539,17 @@ def get_can_device_model():
 def get_can_device_address():
     return _obj['communicationProtocol']['can']['device']['address']
 
+def get_can_baud_rate():
+    return _obj['communicationProtocol']['can']['baudrate']
+
 def set_can_model(value):
     _obj['communicationProtocol']['can']['model'] = value
 
 def set_can_index(value):
     _obj['communicationProtocol']['can']['index'] = value
+
+def set_can_baud_rate(value):
+    _obj['communicationProtocol']['can']['baudrate'] = value
 
 def set_can_device_model(value):
     _obj['communicationProtocol']['can']['device']['model'] = value
