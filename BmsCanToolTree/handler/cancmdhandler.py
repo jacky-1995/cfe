@@ -212,13 +212,15 @@ class Handler(canacmdhandler.Handler):
     
 
     def open(self):
-        print(self.device_type, self.device_index,self.baud_rate,self.channel)
+        self.device_index= int(self.device_index)
+        self.channel= int(self.channel)
         """打开设备（内部方法）"""
         self._dev_handle = self._handler.OpenDevice(self.device_type, self.device_index, 0)
         if self._dev_handle == INVALID_DEVICE_HANDLE:
             raise CANError(f"打开USBCAN1设备（索引{self.device_index}）失败！")
         print(f"✅ 设备打开成功，句柄：{self._dev_handle}")
         self._init_channel()
+
 
     def close(self):
         self.tx_count = 0
