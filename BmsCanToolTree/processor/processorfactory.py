@@ -19,14 +19,12 @@ def get_processor():
             handler = cancmdhandler.Handler()
             protocol = canprotocol.Protocol()
 
-        # if device_name == cfg.DEVICE_1_1 or cfg.get_device_name(
-        # ) == cfg.DEVICE_AIO or device_name == cfg.DEVICE_BR:
-        #     _processor = onephaseprocessor.Processor(handler=handler,
-        #                                              protocol=protocol)
-        # elif device_name == cfg.DEVICE_3_3 or cfg.get_device_name(
-        # ) == cfg.DEVICE_PCS:
-        #     _processor = threephaseprocessor.Processor(handler=handler,
-        #                                                protocol=protocol)
+        if device_name == cfg.DEVICE_1_1 or device_name == cfg.DEVICE_AIO or device_name == cfg.DEVICE_BR:
+            _processor = onephaseprocessor.Processor(handler=handler,
+                                                     protocol=protocol)
+        elif device_name == cfg.DEVICE_3_3 or device_name == cfg.DEVICE_PCS:
+            _processor = threephaseprocessor.Processor(handler=handler,
+                                                       protocol=protocol)
         if device_name == cfg.DEVICE_CAN_1 :
             _processor = canprocessor.Processor(handler=handler,
                                                      protocol=protocol)

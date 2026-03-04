@@ -3,6 +3,7 @@ import os
 from bean.iteminfo import VTYPE
 from protocol import aprotocol
 from handler import acmdhandler, filehandler, timehandler
+from handler import confighandler as cfg
 from bean.cmddefine import Cmd, CmdType
 import time
 from processor import aprocessor
@@ -314,6 +315,33 @@ class Processor(aprocessor.Processor):
         # 5. 写入文件时使用完整路径
         filehandler.add(data, full_file_path)  # 改用完整路径
     
+    def _exec_cmd(self, cmd: Cmd, *args) -> bool:
+        """统一入口方法，根据设备类型分发到具体执行方法"""
+        try:
+            # 注意：原代码中硬编码了 device_name = "Can1"，这里保留该逻辑
+            # 如需使用真实设备名，请注释掉下一行
+            # device_name = "Can1"
+            device_name = cfg.get_device_name()  # 真实设备名获取（如需要请取消注释）
+
+            if device_name == cfg.DEVICE_CAN_1:
+                return self._exec_cmd_for_can(cmd)
+            else:
+                return self._exec_cmd_for_modbus(cmd, *args)
+        except Exception as e:
+            if self.is_running:
+                logging.exception(e)
+            return False
+
+    def _exec_cmd_for_can(self, cmd: Cmd) -> bool:
+        """针对 cfg.DEVICE_CAN_1 的专用执行方法"""
+        result, buf = self._handler.exec_cmd(0x123, [0xAA, 0xBB, 0xCC, 0xDD])
+        return cmd.paraser_callback(buf, self._data_dic) is True if result else False
+
+    def _exec_cmd_for_modbus(self, cmd: Cmd, *args) -> bool:
+        """针对其他设备的通用执行方法"""
+        result, buf = self._handler.exec_cmd(cmd.builder_callback(*args))
+        return cmd.paraser_callback(buf, self._data_dic) is True if result else False
+
     # def _exec_cmd(self, cmd: Cmd, *args):
     #     try:
     #         result, buf = self._handler.exec_cmd(cmd.builder_callback(*args))
@@ -323,12 +351,6 @@ class Processor(aprocessor.Processor):
     #         if self.is_running:
     #             logging.exception(e)
     #     return False
-
-    def _exec_cmd(self, cmd: Cmd, *args):
-        
-        result, buf = self._handler.exec_cmd(0x123, [0xAA, 0xBB, 0xCC, 0xDD])
-        frames = self._handler.receive()
-        print(result, buf,frames)
 
     def _get_real_cmd_generator(self):
         while True:
