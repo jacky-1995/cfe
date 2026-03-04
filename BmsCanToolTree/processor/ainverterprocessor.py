@@ -320,6 +320,7 @@ class Processor(aprocessor.Processor):
             if result:
                 return True == cmd.paraser_callback(buf, self._data_dic)
         except Exception as e:
+            print(e)
             if self.is_running:
                 logging.exception(e)
         return False

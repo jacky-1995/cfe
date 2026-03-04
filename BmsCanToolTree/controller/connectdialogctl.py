@@ -75,17 +75,31 @@ class ConnectDialog(QDialog, Ui_ConnectDialog):
         # 原有逻辑保留
         self.pushButtonApply.clicked.connect(self._on_apply_click)
 
+    def get_comm_type(self):
+        """
+        获取当前选中的通信类型
+        返回值：
+            - "modbus"：选中RS485时
+            - "can"：选中CAN时
+            - "modbus"：默认值（无选中项时）
+        """
+        # 方式1：通过单选按钮的状态判断（直观）
+        if self.radio_rs485.isChecked():
+            return "modbus"
+        elif self.radio_can.isChecked():
+            return "can"
+        # 兜底：返回默认值（避免无选中项时返回None）
+        return "modbus"
+
     def _on_comm_type_changed(self, button):
         """切换通信类型，优化布局更新逻辑"""
         if button == self.radio_rs485:
             # 显示RS485组件，隐藏CAN组件
-            comm_type = "modbus"
             self.device_group.show()
             self.serial_group.show()
             self.can_group.hide()
         elif button == self.radio_can:
             # 显示CAN组件，隐藏RS485组件
-            comm_type = "can"
             self.device_group.hide()
             self.serial_group.hide()
             self.can_group.show()
@@ -95,14 +109,15 @@ class ConnectDialog(QDialog, Ui_ConnectDialog):
         self.content_container.adjustSize()   # 调整容器大小
         self.verticalLayout.update()          # 更新主布局
         self.adjustSize()                     # 调整对话框整体大小
-        self._save_comm_type_changed(comm_type)
+        self._save_comm_type_changed()
     
-    def _save_comm_type_changed(self,comm_type):
-        cfg.set_communication_protocol(comm_type)
+    def _save_comm_type_changed(self):
+        cfg.set_communication_protocol(self.get_comm_type())
         cfg.save()
 
 
     def _on_apply_click(self):
+        cfg.set_communication_protocol(self.get_comm_type())
         if cfg.save():
             self.close()
         else:

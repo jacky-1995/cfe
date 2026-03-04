@@ -18,6 +18,7 @@ KEY_CFG_VERSION = "version"
 MODBUS = u"modbus"
 CAN = u"can"
 
+DEVICE_CAN_1 = u"Can1"
 DEVICE_1_1 = u"SinglePhaseHybrid"
 DEVICE_3_3 = u"ThreePhaseHybrid"
 DEVICE_PCS = u"PCS"
