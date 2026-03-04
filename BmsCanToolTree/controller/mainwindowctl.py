@@ -882,7 +882,11 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
 
     def _on_action_stop(self):
         try:
-            self._processor.stop()
+            communication_protocol = cfg.get_communication_protocol()
+            if communication_protocol == cfg.CAN:
+                self._processor.stop()
+            else:
+                self._processor.close()
             self._is_running = False
             while self._thread.is_alive():
                 QCoreApplication.processEvents()
@@ -894,6 +898,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             self.actionStart.setVisible(True)
             self.actionStop.setVisible(False)
         except Exception as e:
+            print(e)
             logging.exception(e)
             resultdialogctl.show(False)
 

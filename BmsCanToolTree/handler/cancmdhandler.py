@@ -225,7 +225,12 @@ class Handler(canacmdhandler.Handler):
     def close(self):
         self.tx_count = 0
         self.rx_count = 0
-        self._handler.close()
+       # 1. 检查并关闭设备 (修复部分)
+        if hasattr(self, '_dev_handle') and self._dev_handle != INVALID_DEVICE_HANDLE:
+            # 调用 ZCAN 提供的 CloseDevice 方法，并传入设备句柄
+            self._handler.CloseDevice(self._dev_handle)
+            self._dev_handle = INVALID_DEVICE_HANDLE  # 标记为已关闭，防止重复关闭
+            print("✅ 设备已关闭")
 
 
 if __name__ == '__main__':
@@ -233,6 +238,7 @@ if __name__ == '__main__':
     handler = Handler(device_index=0, channel=0, baud_rate="500K")
         # 打开设备
     handler.open()
+    handler.close()
     # 初始化通道
     # handler._init_channel()
     # handler.rev_check_func = common_check_func
@@ -240,15 +246,15 @@ if __name__ == '__main__':
     # handler.try_times = 1
     # handler.try_interval_ms = 1000
     # rev = handler.exec_cmd(b"^P004QPI\r")
-    handler.exec_cmd(0x123, [0xAA, 0xBB, 0xCC, 0xDD], is_extended=False)
-    while True:
-        frames = handler.receive()
-        for f in frames:
-            print(f"[{time.strftime('%H:%M:%S')}] "
-                    f"ID=0x{f['id']:X} "
-                    f"({'扩展' if f['is_extended'] else '标准'}) "
-                    f"{'远程' if f['is_remote'] else '数据'} "
-                    f"数据={[hex(x) for x in f['data']]} "
-                    f"时间戳={f['timestamp']}us")
-        time.sleep(0.01)  # 降低CPU占用
+    # handler.exec_cmd(0x123, [0xAA, 0xBB, 0xCC, 0xDD], is_extended=False)
+    # while True:
+    #     frames = handler.receive()
+    #     for f in frames:
+    #         print(f"[{time.strftime('%H:%M:%S')}] "
+    #                 f"ID=0x{f['id']:X} "
+    #                 f"({'扩展' if f['is_extended'] else '标准'}) "
+    #                 f"{'远程' if f['is_remote'] else '数据'} "
+    #                 f"数据={[hex(x) for x in f['data']]} "
+    #                 f"时间戳={f['timestamp']}us")
+    #     time.sleep(0.01)  # 降低CPU占用
 
