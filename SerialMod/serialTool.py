@@ -460,7 +460,7 @@ class SerialClient(QMainWindow):
         if not raw_data:
             self.log_message("原始数据为空", "warning")
             return
-            
+        
         # 生成要发送的数据
         try:
             data_to_send = decode_response_data(raw_data)

@@ -45,7 +45,6 @@ def get_processor():
             _processor.bdc_log_min_interval_s = cfg.get_bdc_log_min_interval_s()
         else:
             _processor.handler.port = cfg.get_serial_port()
-            _processor.handler.baudrate = cfg.get_can_baud_rate()
             _processor.handler.device_index = cfg.get_can_index()
             _processor.handler.channel = cfg.get_can_channel()
             _processor.handler.baud_rate = cfg.get_can_baud_rate()

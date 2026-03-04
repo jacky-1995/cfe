@@ -4,6 +4,7 @@ from bean.iteminfo import VTYPE
 from protocol import aprotocol
 from handler import acmdhandler, filehandler, timehandler
 from handler import confighandler as cfg
+from tests.simulated_data import get_simulated_data
 from bean.cmddefine import Cmd, CmdType
 import time
 from processor import aprocessor
@@ -316,26 +317,32 @@ class Processor(aprocessor.Processor):
         filehandler.add(data, full_file_path)  # 改用完整路径
     
     def _exec_cmd(self, cmd: Cmd, *args) -> bool:
-        """统一入口方法，根据设备类型分发到具体执行方法"""
-        try:
-            # 注意：原代码中硬编码了 device_name = "Can1"，这里保留该逻辑
-            # 如需使用真实设备名，请注释掉下一行
-            # device_name = "Can1"
-            communication_protocol = cfg.get_communication_protocol()  # 真实设备名获取（如需要请取消注释）
-            if communication_protocol == cfg.CAN:
-                return self._exec_cmd_for_can(cmd)
-            else:
-                return self._exec_cmd_for_modbus(cmd, *args)
-        except Exception as e:
-            if self.is_running:
-                logging.exception(e)
-            return False
+        communication_protocol = cfg.get_communication_protocol()  # 真实设备名获取（如需要请取消注释）
+        if communication_protocol == cfg.CAN:
+            return self._exec_cmd_for_can(cmd,*args)
+        else:
+            return self._exec_cmd_for_modbus(cmd, *args)
+        # """统一入口方法，根据设备类型分发到具体执行方法"""
+        # try:
+        #     # 注意：原代码中硬编码了 device_name = "Can1"，这里保留该逻辑
+        #     # 如需使用真实设备名，请注释掉下一行
+        #     # device_name = "Can1"
+        #     communication_protocol = cfg.get_communication_protocol()  # 真实设备名获取（如需要请取消注释）
+        #     if communication_protocol == cfg.CAN:
+        #         return self._exec_cmd_for_can(cmd,*args)
+        #     else:
+        #         return self._exec_cmd_for_modbus(cmd, *args)
+        # except Exception as e:
+        #     if self.is_running:
+        #         logging.exception(e)
+        #     return False
 
-    def _exec_cmd_for_can(self, cmd: Cmd) -> bool:
+    def _exec_cmd_for_can(self, cmd: Cmd, *args) -> bool:
         """针对 cfg.DEVICE_CAN_1 的专用执行方法"""
         result, buf = self._handler.exec_cmd(0x123, [0xAA, 0xBB, 0xCC, 0xDD])
-        frames = self._handler.receive()
-        return cmd.paraser_callback(buf, self._data_dic) is True if result else False
+        # frames = self._handler.receive()
+        data = get_simulated_data()
+        return  cmd.paraser_callback(data, self._data_dic) is True if result else False
 
     def _exec_cmd_for_modbus(self, cmd: Cmd, *args) -> bool:
         """针对其他设备的通用执行方法"""

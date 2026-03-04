@@ -15,7 +15,6 @@ class ConnectDialog(QDialog, Ui_ConnectDialog):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
-        
         # ========== 1. 优化布局结构：创建通信内容容器（核心修复点） ==========
         # 新建一个容器专门放RS485/CAN的内容组件，避免直接操作主布局
         self.content_container = QWidget()
