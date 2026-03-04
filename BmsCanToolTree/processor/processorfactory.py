@@ -1,6 +1,6 @@
 from handler import confighandler as cfg
 from handler import serialcmdhandler,cancmdhandler
-from protocol import onephaseprotocol,threephaseprotocol
+from protocol import onephaseprotocol,threephaseprotocol,canprotocol
 from processor import onephaseprocessor,threephaseprocessor,canprocessor
 
 _processor = None
@@ -17,7 +17,7 @@ def get_processor():
             protocol = onephaseprotocol.Protocol()
         else:
             handler = cancmdhandler.Handler()
-            protocol = onephaseprotocol.Protocol()
+            protocol = canprotocol.Protocol()
 
         # if device_name == cfg.DEVICE_1_1 or cfg.get_device_name(
         # ) == cfg.DEVICE_AIO or device_name == cfg.DEVICE_BR:

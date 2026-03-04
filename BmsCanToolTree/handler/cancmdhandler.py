@@ -170,7 +170,7 @@ class Handler(canacmdhandler.Handler):
         sent = self._handler.Transmit(self._chn_handle, msgs, transmit_num)
         if sent <= 0:
             raise CANError("发送失败")
-        return sent
+        return True,sent
     
     def receive(self) -> List[Dict]:
         """

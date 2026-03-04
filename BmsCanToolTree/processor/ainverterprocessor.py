@@ -314,16 +314,21 @@ class Processor(aprocessor.Processor):
         # 5. 写入文件时使用完整路径
         filehandler.add(data, full_file_path)  # 改用完整路径
     
+    # def _exec_cmd(self, cmd: Cmd, *args):
+    #     try:
+    #         result, buf = self._handler.exec_cmd(cmd.builder_callback(*args))
+    #         if result:
+    #             return True == cmd.paraser_callback(buf, self._data_dic)
+    #     except Exception as e:
+    #         if self.is_running:
+    #             logging.exception(e)
+    #     return False
+
     def _exec_cmd(self, cmd: Cmd, *args):
-        try:
-            result, buf = self._handler.exec_cmd(cmd.builder_callback(*args))
-            if result:
-                return True == cmd.paraser_callback(buf, self._data_dic)
-        except Exception as e:
-            print(e)
-            if self.is_running:
-                logging.exception(e)
-        return False
+        
+        result, buf = self._handler.exec_cmd(0x123, [0xAA, 0xBB, 0xCC, 0xDD])
+        frames = self._handler.receive()
+        print(result, buf,frames)
 
     def _get_real_cmd_generator(self):
         while True:
