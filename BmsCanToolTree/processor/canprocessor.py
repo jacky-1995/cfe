@@ -2,7 +2,7 @@ import logging,re
 from bean.powerflow import BatIconStatus, Flow, IconStatus, FlowStatus
 from processor import ainverterprocessor
 from handler import acmdhandler, timehandler
-from protocol.onephaseprotocol import Protocol, PDUID, find_pduid_pos
+from protocol.canprotocol import Protocol, PDUID, find_pduid_pos
 from bean.iteminfo import DEF_VAL_TEXT, ItemInfo, VTYPE, DEF_BUTTON_TEXT,DATETIME_F_HH_MM,DEF_BUTTON_TEXT_RESTORE
 from bean.alarminfo import ID_DEV_FAULT_START, ID_DEV_WARNING_START, REV_ALARM_NUM, ID_DEV_HBMS_FAULT_START,ID_DEV_BDC_FAULT_START, Alarm, ALARM_TYPE
 from bean.tableinfo import TableInfo, CTYPE
@@ -21,6 +21,7 @@ THRESHOLD_P_GRID_EXPORT = 50
 
 AT_STATUS_RUNNING = u"Running"
 AT_STATUS_OK = u"OK"
+
 AT_STATUS_FAIL = u"Fail"
 DEF_SN_10 = '9876543210'
 DEF_SN_14 = '00000000000000'

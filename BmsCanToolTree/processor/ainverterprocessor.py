@@ -340,7 +340,7 @@ class Processor(aprocessor.Processor):
     def _exec_cmd_for_can(self, cmd: Cmd, *args) -> bool:
         """针对 cfg.DEVICE_CAN_1 的专用执行方法"""
         result, buf = self._handler.exec_cmd(0x123, [0xAA, 0xBB, 0xCC, 0xDD])
-        # frames = self._handler.receive()
+        frames = self._handler.receive()
         data = get_simulated_data()
         return  cmd.paraser_callback(data, self._data_dic) is True if result else False
 

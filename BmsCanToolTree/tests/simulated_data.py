@@ -28,3 +28,4 @@ def get_simulated_data():
     return bytes_utf8
 if __name__ == "__main__":
     data_to_send = get_simulated_data()
+    original_hex_str = data_to_send.hex()

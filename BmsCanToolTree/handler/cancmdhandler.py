@@ -170,6 +170,7 @@ class Handler(canacmdhandler.Handler):
         sent = self._handler.Transmit(self._chn_handle, msgs, transmit_num)
         if sent <= 0:
             raise CANError("发送失败")
+        self.tx_count += 1
         return True,sent
     
     def receive(self) -> List[Dict]:
@@ -208,6 +209,7 @@ class Handler(canacmdhandler.Handler):
                 'is_remote': is_remote,
                 'is_error': is_error
             })
+        self.rx_count += 1
         return frames
     
 
