@@ -154,7 +154,6 @@ class Handler(canacmdhandler.Handler):
             raise CANError("扩展帧ID超出范围 (0~0x1FFFFFFF)")
         if not is_extended and (can_id > 0x7FF):
             raise CANError("标准帧ID超出范围 (0~0x7FF)")
-
         transmit_num = 1
         msgs = (ZCAN_Transmit_Data * transmit_num)()
         msgs[0].transmit_type = 0
@@ -194,7 +193,6 @@ class Handler(canacmdhandler.Handler):
         rcv_msg, actual_rcv_num = self._handler.Receive(self._chn_handle, rcv_num, 0)
         if actual_rcv_num <= 0:
             return frames
-
         for i in range(actual_rcv_num):
             frame = rcv_msg[i].frame
             timestamp = rcv_msg[i].timestamp
@@ -205,7 +203,6 @@ class Handler(canacmdhandler.Handler):
                 'data': data,
                 'timestamp': timestamp,
                 'is_extended': is_extended,
-                
                 'is_remote': is_remote,
                 'is_error': is_error
             })
