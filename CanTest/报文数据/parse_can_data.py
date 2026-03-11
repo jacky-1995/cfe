@@ -102,7 +102,6 @@ class CANParser:
         except ValueError as e:
             logger.warning(f"第{line_num}行：数据字节转换失败：{e}")
             return None
-        print(bytes_str)
         return index, valid_data
 
     @staticmethod
@@ -286,7 +285,7 @@ def main():
 
     # 2. 初始化解析器（仅需传入文件路径，可选参数按需调整）
     parser = CANParser(
-        asc_file=r'D:\jacky\CFE\CanTest\报文数据\can筛选后.txt',
+        asc_file=r'D:\jacky\CFE\CanTest\报文数据\asc\can_20260311091952.asc',
         csv_file=r'D:\jacky\CFE\CanTest\报文数据\DeviceBasicData.csv'
     )
 
@@ -306,8 +305,7 @@ def main():
         #     print(e)
 
         # 方式三：获取所有信号值字典
-        all_values = parser.get_all_signal_values()
-        print(all_values)
+        # all_values = parser.get_all_signal_values()
 
     except CANParserError as e:
         print(f"解析失败：{e}")
