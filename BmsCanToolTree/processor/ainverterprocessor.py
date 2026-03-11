@@ -338,11 +338,37 @@ class Processor(aprocessor.Processor):
         #     return False
 
     def _exec_cmd_for_can(self, cmd: Cmd, *args) -> bool:
-        """针对 cfg.DEVICE_CAN_1 的专用执行方法"""
-        result, buf = self._handler.exec_cmd(0x123, [0xAA, 0xBB, 0xCC, 0xDD])
-        frames = self._handler.receive()
-        data = get_simulated_data()
-        return  cmd.paraser_callback(data, self._data_dic) is True if result else False
+        """针对 CAN 设备的专用执行方法。
+
+        - 调用协议的 builder_callback 生成帧内容；
+        - 根据返回类型决定 CAN ID 和载荷：
+            * 如果 builder 返回 (can_id, data) 元组，会直接解包；
+            * 否则使用默认 ID (0x123) 并把返回值视为 data。
+        - 由于当前没有真机，收到发送成功后用模拟数据进行解析，
+          以保证与 Modbus 分支的数据处理、UI 更新逻辑一致。
+        """
+        # 构造 CAN 帧参数
+        built = cmd.builder_callback(*args)
+        if isinstance(built, tuple) and len(built) >= 2:
+            can_id, data = built[0], built[1]
+        else:
+            # 默认 ID 可根据具体设备后续调整
+            can_id = 0x123
+            data = built
+
+        try:
+            result, sent = self._handler.exec_cmd(can_id, data)
+        except Exception as e:
+            # 如果执行失败，记录异常并返回 False
+            if self.is_running:
+                logging.exception(e)
+            return False
+
+        if result:
+            # 使用模拟数据替代真实返回，确保后续解析流程一致
+            sim = get_simulated_data()
+            return cmd.paraser_callback(sim, self._data_dic) is True
+        return False
 
     def _exec_cmd_for_modbus(self, cmd: Cmd, *args) -> bool:
         """针对其他设备的通用执行方法"""
