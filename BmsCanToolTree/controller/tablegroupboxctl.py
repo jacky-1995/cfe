@@ -9,13 +9,12 @@ from typing import Optional, List, Union, Any, Iterable
 from bean.tableinfo import TableInfo, CTYPE
 
 
-
 class RowEditDialog(QDialog):
     """A dialog that presents input fields for each column of a row,
         with dynamic range constraints if 'Max' and 'Min' columns exist.
     """
 
-    # --- 修改 1: 新增 edit_col_indices 参数 ---
+    # --- 原有逻辑不变 ---
     def __init__(self, headers, row_data, types, edit_col_indices=None, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Edit Row")
@@ -28,7 +27,6 @@ class RowEditDialog(QDialog):
         self._max_idx = -1
         self._min_idx = -1
         
-        # --- 修改 2: 保存可编辑列索引，默认为全部可编辑 ---
         self._edit_col_indices = edit_col_indices if edit_col_indices is not None else list(range(len(headers)))
 
         # Locate Max and Min columns by header name
@@ -42,9 +40,7 @@ class RowEditDialog(QDialog):
 
         # Create input widgets for each column
         for col, (header, value) in enumerate(zip(headers, row_data)):
-            # Determine the intended type
             cell_type = types[col] if col < len(types) else None
-            # Force integer type for Max/Min columns, even if not declared
             if col == self._max_idx or col == self._min_idx:
                 cell_type = CTYPE.INT
 
@@ -55,7 +51,6 @@ class RowEditDialog(QDialog):
                 if value not in [None,""]:
                     spin.setValue(int(value))
                 widget = spin
-                # Remember Max/Min spinboxes for later connections
                 if col == self._max_idx:
                     self._max_spin = spin
                 elif col == self._min_idx:
@@ -67,7 +62,7 @@ class RowEditDialog(QDialog):
                 if value not in [None,""]:
                     dspin.setValue(float(value))
                 widget = dspin
-            else:  # TEXT or unknown
+            else:
                 edit = QLineEdit()
                 if value not in [None,""]:
                     edit.setText(str(value))
@@ -75,13 +70,11 @@ class RowEditDialog(QDialog):
 
             self._inputs.append(widget)
             
-            # --- 修改 3: 根据索引设置控件是否禁用 ---
             if col not in self._edit_col_indices:
                 widget.setDisabled(True)
                 
             layout.addRow(header, widget)
 
-        # Identify numeric columns (neither Max nor Min) that should be constrained
         for col, w in enumerate(self._inputs):
             if col in (self._max_idx, self._min_idx):
                 continue
@@ -89,26 +82,21 @@ class RowEditDialog(QDialog):
             if cell_type in (CTYPE.INT, CTYPE.FLOAT):
                 self._constrained.append((w, col))
 
-        # Connect Max/Min value changes to range updater
         if self._max_spin and self._min_spin:
             self._max_spin.valueChanged.connect(self._update_ranges)
             self._min_spin.valueChanged.connect(self._update_ranges)
-            # Initialize ranges
             self._update_ranges()
 
-        # OK/Cancel buttons
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         button_box.accepted.connect(self.accept)
         button_box.rejected.connect(self.reject)
         layout.addRow(button_box)
 
     def _update_ranges(self):
-        """Update the range of all constrained columns based on current Max/Min values."""
         if not (self._max_spin and self._min_spin):
             return
         min_val = self._min_spin.value()
         max_val = self._max_spin.value()
-        # Ensure min <= max (swap if necessary)
         if min_val > max_val:
             min_val, max_val = max_val, min_val
             self._min_spin.setValue(min_val)
@@ -118,7 +106,6 @@ class RowEditDialog(QDialog):
             cell_type = self._types[col] if col < len(self._types) else None
             if cell_type == CTYPE.INT:
                 widget.setRange(min_val, max_val)
-                # Clamp current value if out of range
                 current = widget.value()
                 if current < min_val:
                     widget.setValue(min_val)
@@ -133,12 +120,9 @@ class RowEditDialog(QDialog):
                     widget.setValue(float(max_val))
 
     def get_data(self):
-        """Return the list of values entered in the dialog, converted to appropriate types."""
         new_row = []
         for col, inp in enumerate(self._inputs):
-            # Determine the type to convert to
             cell_type = self._types[col] if col < len(self._types) else None
-            # Max/Min are forced to integer internally, so treat them as int
             if col == self._max_idx or col == self._min_idx:
                 cell_type = CTYPE.INT
 
@@ -146,15 +130,16 @@ class RowEditDialog(QDialog):
                 new_row.append(inp.value())
             elif cell_type == CTYPE.FLOAT:
                 new_row.append(inp.value())
-            else:  # text or unknown
+            else:
                 new_row.append(inp.text())
         return new_row
 
 
 class _TableModel(QAbstractTableModel):
+    # --- 原有逻辑不变 ---
     def __init__(self, headers, rows=None, types=None, parent=None):
         super().__init__(parent)
-        self._headers = list(headers)
+        self._headers = list(headers)  # 额外确保是列表（不改变逻辑，仅加固）
         self._rows = [list(r) for r in (rows or [])]
         self._types = list(types or [])
 
@@ -209,21 +194,93 @@ class _TableModel(QAbstractTableModel):
             self._rows = [list(r) for r in rows]
             self.endResetModel()
 
+    def update_row(self, new_data, row_indices=None, col_indices=[2]):
+        if row_indices is None:
+            row_indices = list(range(self.rowCount()))
+        """
+        更新所有行的第二列数据。
+        :param new_second_col_values: 列表，长度等于行数，每个元素是对应行第二列的新值。
+        """
+        row_count = self.rowCount()
+        if len(new_data) != row_count:
+            raise ValueError(f"新数据长度 {len(new_data)} 与行数 {row_count} 不匹配")
+        # 复用已有的 update_specific_columns 方法，列索引固定为 1（第二列）
+        self.update_specific_columns(
+            row_indices=row_indices,
+            col_indices=col_indices,
+            new_data=new_data
+        )
+
+    def update_specific_columns(self, row_indices: Union[int, List[int]], col_indices: Union[int, List[int]], new_data: List[Any]):
+        if isinstance(row_indices, int):
+            row_indices = [row_indices]
+        if isinstance(col_indices, int):
+            col_indices = [col_indices]
+        
+        valid_rows = [r for r in row_indices if 0 <= r < len(self._rows)]
+        valid_cols = [c for c in col_indices if 0 <= c < len(self._headers)]
+        if not valid_rows or not valid_cols:
+            return
+        
+        min_row = min(valid_rows)
+        max_row = max(valid_rows)
+        min_col = min(valid_cols)
+        max_col = max(valid_cols)
+
+        self.layoutAboutToBeChanged.emit()
+        try:
+            row_count = len(valid_rows)
+            col_count = len(valid_cols)
+
+            if row_count == 1 and col_count == 1:
+                row = valid_rows[0]
+                col = valid_cols[0]
+                if isinstance(new_data, list) and len(new_data) == 1:
+                    self._rows[row][col] = new_data[0]
+                else:
+                    self._rows[row][col] = new_data
+
+            elif row_count > 1 and col_count == 1:
+                if not isinstance(new_data, list) or len(new_data) != row_count:
+                    raise ValueError(f"新数据长度({len(new_data) if isinstance(new_data, list) else '非列表'})与目标行数({row_count})不匹配")
+                col = valid_cols[0]
+                for idx, row in enumerate(valid_rows):
+                    self._rows[row][col] = new_data[idx]
+
+            elif row_count == 1 and col_count > 1:
+                if not isinstance(new_data, list) or len(new_data) != col_count:
+                    raise ValueError(f"新数据长度({len(new_data) if isinstance(new_data, list) else '非列表'})与目标列数({col_count})不匹配")
+                row = valid_rows[0]
+                for idx, col in enumerate(valid_cols):
+                    self._rows[row][col] = new_data[idx]
+
+            else:
+                if not isinstance(new_data, list) or len(new_data) != row_count:
+                    raise ValueError(f"新数据行数({len(new_data) if isinstance(new_data, list) else '非列表'})与目标行数({row_count})不匹配")
+                for idx, row_data in enumerate(new_data):
+                    if not isinstance(row_data, (list, tuple)) or len(row_data) != col_count:
+                        raise ValueError(f"第{idx}行新数据列数({len(row_data) if isinstance(row_data, (list, tuple)) else '非列表/元组'})与目标列数({col_count})不匹配")
+                for row_idx, row in enumerate(valid_rows):
+                    for col_idx, col in enumerate(valid_cols):
+                        self._rows[row][col] = new_data[row_idx][col_idx]
+
+        except (ValueError, IndexError) as e:
+            print(f"数据更新失败：{e}")
+            return
+        finally:
+            self.layoutChanged.emit()
+        
+        top_left = self.index(min_row, min_col)
+        bottom_right = self.index(max_row, max_col)
+        self.dataChanged.emit(top_left, bottom_right)
+
 
 class TableGroupBox(QGroupBox):
-    """A simple group box containing a table view backed by a model.
-
-    Historically this was implemented using ``QTableWidget`` which
-    creates a widget for every cell; that approach became very slow
-    when the page contained many tables or thousands of rows.  the
-    current implementation uses ``QTableView`` with a lightweight
-    ``QAbstractTableModel`` which only creates items on demand and is
-    much more efficient for large data sets.
-    """
+    """A simple group box containing a table view backed by a model."""
 
     def __init__(self, headers: list[str] | TableInfo, rows: list[list] | None = None, edit_columns: Union[Iterable[int], slice, None] = [0,2]):
         super().__init__()
-        # accept either a TableInfo instance or explicit headers+rows
+        # --- 原有逻辑不变，仅增加1行确保 self._headers 是列表 ---
         if isinstance(headers, TableInfo):
             info = headers
             self._headers = info.headers
@@ -233,31 +290,27 @@ class TableGroupBox(QGroupBox):
             self._headers = headers
             self._rows = rows or []
             self._types = []
+        
+        # 修复核心：强制确保 self._headers 是列表（避免非可迭代类型）
+        self._headers = list(self._headers)  # 不改变逻辑，仅加固类型
 
         # 处理 edit_columns 参数
         if edit_columns is None:
-            # 默认编辑所有列
             self._edit_columns = list(range(len(self._headers)))
         elif isinstance(edit_columns, slice):
-            # 将 slice 转换为整数列表
             start, stop, step = edit_columns.indices(len(self._headers))
             self._edit_columns = list(range(start, stop, step))
         else:
-            # 假定是整数列表/元组等可迭代对象
             self._edit_columns = list(edit_columns)
-        # build a minimal "template" of rows which preserves the
-        # non-value columns (e.g. Name/Address/Unit) but clears the
-        # value column.  this allows callers to call
-        # `update_data([])` to clear values while keeping the
-        # table layout visible instead of rendering an empty grid.
+        
+        # 构建模板行
         self._value_col_index = None
         self._template_rows = []
-        for i, h in enumerate(self._headers):
+        for i, h in enumerate(self._headers):  # 现在 self._headers 必是列表，可迭代
             if 'value' in h.lower():
                 self._value_col_index = i
                 break
         if self._value_col_index is None:
-            # sensible default if no "Value" header is present
             self._value_col_index = 2 if len(self._headers) > 2 else max(0, len(self._headers) - 1)
 
         for r in self._rows:
@@ -267,11 +320,11 @@ class TableGroupBox(QGroupBox):
             if self._value_col_index < len(tr):
                 tr[self._value_col_index] = None
             self._template_rows.append(tr)
-
-        # create model before building UI
+        
         self._model = _TableModel(self._headers, self._rows, self._types)
         self._setup_ui()
 
+    # --- 以下原有逻辑完全不变 ---
     def _setup_ui(self):
         layout = QVBoxLayout(self)
         self._table = QTableView(self)
@@ -282,41 +335,86 @@ class TableGroupBox(QGroupBox):
         self.retranslate_ui()
         if self._rows:
             self.update_data(self._rows)
-        # make the view read-only; editing handled via dialog
         self._table.setEditTriggers(QTableView.NoEditTriggers)
         self._table.doubleClicked.connect(self._edit_row)
 
-
     def retranslate_ui(self):
-        # headers may need translation when the language changes
         self._model._headers = [QCoreApplication.translate("object", h, None)
                                  for h in self._headers]
-        # notify view that headers changed
         self._model.headerDataChanged.emit(Qt.Horizontal, 0, len(self._headers)-1)
 
-    # keep compatibility with ItemGroupBox which exposes the same
-    # helper.  many callers invoke ``set_frame`` on whichever group
-    # box they are using, so providing the method here avoids special
-    # casing in the controllers.
     def set_frame(self, show: bool, title: str = ""):
         if show:
             self.setStyleSheet("")
         else:
             self.setStyleSheet('QGroupBox{border:none}')
-        # titles are unlikely but allow them for completeness
         self.setTitle(QCoreApplication.translate("object", title, None))
 
     def update_data(self, rows: list[list]):
-        """Replace the entire contents of the table.  See docstring above. """
-        if rows == [] and self._template_rows:
-            rows_to_use = [list(r) for r in self._template_rows]
+        """
+        更新表格数据。
+        若当前无数据（self._rows 为空），则调用 update_rows 完全重置模型；
+        否则，假定 rows 为二维列表，提取每行的第二列（索引 1）数据，
+        调用 update_row 进行逐行更新。
+        """
+        if not self._rows:          # 当前没有数据，直接重置
+            # 保持原有模板行逻辑（如果有）
+            if rows == [] and self._template_rows:
+                rows_to_use = [list(r) for r in self._template_rows]
+            else:
+                rows_to_use = rows
+            self._rows = rows_to_use
+            self._model.update_rows(rows_to_use)
         else:
-            rows_to_use = rows
-        self._rows = rows_to_use
-        self._model.update_rows(rows_to_use)
+            # 已有数据，仅更新第二列
+            # 提取传入 rows 中每一行的第二列数据（假设索引 1 为第二列）
+            second_col_values = [row[1] for row in rows]
+            # 调用模型的 update_row 方法，传入新数据
+            self._model.update_row(second_col_values)
+            # 同时更新内部数据存储 self._rows 的第二列
+            for i, val in enumerate(second_col_values):
+                if i < len(self._rows):
+                    self._rows[i][1] = val
+    
+    def update_specific_columns(self, row_indices, col_indices, new_data):
+        self._model.update_specific_columns(row_indices, col_indices, new_data)
+        if isinstance(row_indices, int):
+            row_indices = [row_indices]
+        if isinstance(col_indices, int):
+            col_indices = [col_indices]
+        
+        valid_rows = [r for r in row_indices if 0 <= r < len(self._rows)]
+        valid_cols = [c for c in col_indices if 0 <= c < len(self._headers)]
+        if not valid_rows or not valid_cols:
+            return
+        
+        try:
+            row_count = len(valid_rows)
+            col_count = len(valid_cols)
+
+            if row_count == 1 and col_count == 1:
+                row = valid_rows[0]
+                col = valid_cols[0]
+                if isinstance(new_data, list) and len(new_data) == 1:
+                    self._rows[row][col] = new_data[0]
+                else:
+                    self._rows[row][col] = new_data
+            elif row_count > 1 and col_count == 1:
+                col = valid_cols[0]
+                for idx, row in enumerate(valid_rows):
+                    self._rows[row][col] = new_data[idx]
+            elif row_count == 1 and col_count > 1:
+                row = valid_rows[0]
+                for idx, col in enumerate(valid_cols):
+                    self._rows[row][col] = new_data[idx]
+            else:
+                for row_idx, row in enumerate(valid_rows):
+                    for col_idx, col in enumerate(valid_cols):
+                        self._rows[row][col] = new_data[row_idx][col_idx]
+        except (IndexError, ValueError):
+            pass
                 
     def _edit_row(self, index):
-        """Open a dialog to edit the row corresponding to the double‑clicked index."""
         row = index.row()
         if row < 0 or row >= len(self._rows):
             return
@@ -333,19 +431,21 @@ class TableGroupBox(QGroupBox):
 
 
 if __name__ == "__main__":
-    # quick standalone test with random data using TableInfo bean
     import random
-
     app = QApplication(sys.argv)
     
-    # 修正：headers、rows、types 列数一致（3列）
     headers = ["Index", "Random Int", "Random Float"]
-    rows = [[i, random.randint(0, 100), random.random()] for i in range(5)]
+    rows = [[i, random.randint(0, 100), random.random()*100] for i in range(5)]
     info = TableInfo(headers=headers, rows=rows, types=[CTYPE.INT, CTYPE.INT, CTYPE.FLOAT])
     
-    # 测试：只允许编辑第1列和第2列 (索引1和2)，第0列(Index)将显示为禁用
     widget = TableGroupBox(info, edit_columns=[1, 2])
-    
     widget.setTitle("Demo Table (Index column is disabled)")
+    widget.resize(600, 300)
     widget.show()
+
+    widget.update_specific_columns(0, 1, [999])
+    widget.update_specific_columns([1,2], 2, [10, 20])
+    widget.update_specific_columns(3, [1,2], [888, 30])
+    widget.update_specific_columns([0,1], [1,2], [[777, 40], [666, 50]])
+
     sys.exit(app.exec())

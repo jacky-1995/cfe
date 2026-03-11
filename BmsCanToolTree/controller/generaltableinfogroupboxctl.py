@@ -45,7 +45,6 @@ class GeneralTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
         if not self._processor.stop_poll:
             if self._processor.pdu_set(PDUID.POLL_PARM_0_59):
                 pass
-            
             # # 根据 device_names 类型获取最新数据
             if isinstance(self.device_names, str):
                 info = self._processor.get_summarized_information_table_data(self.device_names)

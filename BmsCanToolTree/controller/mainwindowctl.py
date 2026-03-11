@@ -705,6 +705,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             self._processor)
         self._chip_debug_dialog.show()
 
+
+    # 点击树
     def _on_tab_changed(self):
         # mark flag so run() will handle polling for new page immediately
         self._current_tab_changed = True
