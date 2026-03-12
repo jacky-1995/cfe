@@ -269,12 +269,13 @@ class CANParser:
 
         print(f"字节数组长度: {len(self._byte_array)}")
         print(f"解析到信号个数: {len(self._signals)}")
-        print("\n{:<30} {:>12} {}".format("信号名称", "值", "单位"))
+        print("\n{:<10} {:<30} {:>12} {}".format("地址","信号名称", "值", "单位"))
         print("-" * 50)
         for signal in sorted(self._signals, key=lambda x: (x['addr'], x['start_bit'])):
             value = self._signal_values[signal['name']]
+            add = signal['addr']
             unit_str = f" {signal['unit']}" if signal['unit'] else ""
-            print(f"{signal['name']:30} {value:12} {unit_str}")
+            print(f"{add:12} {signal['name']:30} {value:12} {unit_str}")
 
 def main():
     # 1. 配置日志（可选，根据需要调整级别和格式）
@@ -285,7 +286,7 @@ def main():
 
     # 2. 初始化解析器（仅需传入文件路径，可选参数按需调整）
     parser = CANParser(
-        asc_file=r'D:\jacky\CFE\CanTest\报文数据\asc\can_20260311091952.asc',
+        asc_file=r'D:\jacky\CFE\CanTest\报文数据\asc\can_20260311091952\can_20260311091952.asc',
         csv_file=r'D:\jacky\CFE\CanTest\报文数据\DeviceBasicData.csv'
     )
 
