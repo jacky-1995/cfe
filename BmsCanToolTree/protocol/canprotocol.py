@@ -823,6 +823,16 @@ class PDUID(Enum):
     REAL_HBMS_BMU_CELL_TEMP_90_113 = auto()
     REAL_HBMS_BMU_SN_114_118 = auto()
 
+    # 综合信息
+    POLL_SUMMARIZED_INFORMATION_0_50 = auto()
+    SUMMARIZED_INFORMATION_SN_1 = auto()      
+    SUMMARIZED_INFORMATION_HW_2 = auto()      
+    SUMMARIZED_INFORMATION_SW_3 = auto()      
+    SUMMARIZED_INFORMATION_SYSRUNTIME_4 = auto()  
+    SUMMARIZED_INFORMATION_DEVADDR_5 = auto()     
+    SUMMARIZED_INFORMATION_WORKMODE_6 = auto()    
+    SUMMARIZED_INFORMATION_BMSSTATE_7 = auto()  
+
     DEBUG = auto()
     NULL = auto()
 
@@ -943,6 +953,11 @@ class Protocol(aprotocol.Protocol):
         if not self._cmd_dic:
             cmd_list = (
                 # holding
+                Cmd(
+                    PDUID.POLL_SUMMARIZED_INFORMATION_0_50, CmdType.POLL_PARM_NEED,
+                    lambda *args: self._cmd_format_read_holding(
+                        self.slave_id, 0, 60),
+                    self._read_summarized_information_0_50_paraser),
                 Cmd(
                     PDUID.POLL_PARM_0_59, CmdType.POLL_PARM_NEED,
                     lambda *args: self._cmd_format_read_holding(
@@ -2210,6 +2225,28 @@ class Protocol(aprotocol.Protocol):
         if auto_add_pos:
             pos += count
         return pos
+    
+    def _read_int64(self,
+                    buf,
+                    pos,
+                    dic,
+                    id,
+                    auto_add_pos=True,
+                    count=1,
+                    signed: bool = True,
+                    big_endian: bool = True):
+        value = struct.unpack_from('{}{}{}'.format('>' if big_endian else '<',
+                                                   count,
+                                                   'h' if signed else 'H'),
+                                   buf,
+                                   offset=pos)
+        if count == 1:
+            dic[id] = value[0]
+        else:
+            dic[id] = value
+        if auto_add_pos:
+            pos += count << 1
+        return pos
 
     def _read_int16(self,
                     buf,
@@ -2255,6 +2292,51 @@ class Protocol(aprotocol.Protocol):
             logging.error(e)
         pos += len
         return pos
+
+
+    def _read_summarized_information_0_50_paraser(self, buf: bytes, *args):
+        sn, buf = self._cmd_parasing_read_holding(buf)
+        dic = args[0]
+        if not sn in dic:
+            dic[sn] = {}
+        pos = 0
+        # 1. 读取SN（序号1）
+        pos = self._read_int64(buf,
+                               pos,
+                               dic,
+                               PDUID.SUMMARIZED_INFORMATION_SN_1,
+                               signed=False)
+        pos = self._read_int64(buf,
+                               pos,
+                               dic,
+                               PDUID.SUMMARIZED_INFORMATION_HW_2,
+                               signed=False)
+        pos = self._read_int64(buf,
+                               pos,
+                               dic,
+                               PDUID.SUMMARIZED_INFORMATION_SW_3,
+                               signed=False)
+        pos = self._read_int64(buf,
+                               pos,
+                               dic,
+                               PDUID.SUMMARIZED_INFORMATION_SYSRUNTIME_4,
+                               signed=False)
+        pos = self._read_int64(buf,
+                               pos,
+                               dic,
+                               PDUID.SUMMARIZED_INFORMATION_DEVADDR_5,
+                               signed=False)
+        pos = self._read_int64(buf,
+                               pos,
+                               dic,
+                               PDUID.SUMMARIZED_INFORMATION_WORKMODE_6,
+                               signed=False)
+        pos = self._read_int64(buf,
+                               pos,
+                               dic,
+                               PDUID.SUMMARIZED_INFORMATION_BMSSTATE_7,
+                               signed=False)
+        return True
 
     def _read_holding_0_59_paraser(self, buf: bytes, *args):
         sn, buf = self._cmd_parasing_read_holding(buf)
