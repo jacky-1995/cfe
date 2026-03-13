@@ -138,10 +138,10 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     def update_ui(self):
         # tx rx status
         self._update_tx_rx()
+        # always update real data
+        self._real_base._ui_signal.emit()
         if self._is_real_ready:
             self._is_real_ready = False
-            # real data
-            self._real_base.update_ui()
             # power flow
             self._power_flow.update_ui()
             # alarm
@@ -194,6 +194,13 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
                     pre_time = time.time()
                     # reach timeout
                     current_tab = self.treeWidget.currentWidget()
+                    # some pages embed an internal tab widget; poll the active child tab
+                    if hasattr(current_tab, 'currentWidget'):
+                        try:
+                            current_tab = current_tab.currentWidget() or current_tab
+                        except Exception:
+                            pass
+
                     if current_tab != self.tabHome:
                         # if the widget has a poll_index attribute, always pass it;
                         # some widgets expect an argument even if they don't use it.

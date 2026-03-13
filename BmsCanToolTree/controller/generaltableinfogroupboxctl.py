@@ -24,21 +24,20 @@ class GeneralTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
     def retranslate_ui(self):
         super().retranslate_ui()
 
-    # 核心：重写 update_ui，接收 index 参数
-    def update_ui(self, index):
-        """子类重写，自定义参数 + 业务逻辑"""
-        # 1. 调用父类基础更新（可选）
-        super().update_ui()
 
-    # 调用 update_ui 并传入 index 参数
-    def poll_and_update_ui(self, index):
-        self.update_ui(index)
+    def poll_and_update_ui(self):
+        if getattr(self._processor, "stop_poll", False):
+            return
+        # If the protocol requires an explicit poll for this page, it should
+        # happen inside processor.get_summarized_information_table_data(...) or
+        # in a dedicated poll_* call. Here we only refresh the displayed table.
+        super().update_ui()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     # 修复：传入两个必填参数（processor, device_name）
     gui = GeneralTableInfoGroupBox(None, device_name="test_device")
     gui.show()
-    # 测试：调用方法并传递参数
-    gui.poll_and_update_ui(index=0)
+    # 测试：调用方法
+    gui.poll_and_update_ui()
     sys.exit(app.exec())
