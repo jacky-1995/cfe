@@ -1,0 +1,37 @@
+class1,一级菜单,class2,二级菜单,Name,参数名称,Address,Start bit,Bit length,Data type,Unit,Offset,Base,Max,Min
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,ITMP,AFE0内部温度,0,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage0,电芯电压0,1,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage1,电芯电压1,2,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage2,电芯电压2,3,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage3,电芯电压3,4,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage4,电芯电压4,5,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage5,电芯电压5,6,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage6,电芯电压6,7,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage7,电芯电压7,8,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage8,电芯电压8,9,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage9,电芯电压9,10,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage10,电芯电压10,11,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage11,电芯电压11,12,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage12,电芯电压12,13,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage13,电芯电压13,14,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage14,电芯电压14,15,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellVoltage15,电芯电压15,16,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,BatTemp0,电芯温度0,17,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,BatTemp1,电芯温度1,18,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,BatTemp2,电芯温度2,19,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellMaxVoltage,Pack电压最高单体电压,20,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellMinVoltage,Pack电压最低单体电压,21,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellAvgVoltage,Pack电压平均单体电压,22,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellMaxVoltagePointer,Pack电压最高单体位置,23,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellMinVoltagePointer,Pack电压最低单体位置,24,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,MaxTemp,Pack温度最高NTC温度,25,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,MinTemp,Pack温度最低NTC温度,26,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,AvgTemp,Pack温度平均NTC温度,27,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,MaxTempPointer,Pack温度最高NTC位置,28,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,MinTempPointer,Pack温度最低NTC位置,29,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,PackTotalVoltage,Pack总电压,30,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellTotalVoltage,Pack单体电压总和,31,0,16,UINT16,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,TotalCurrent,Pack 电流,32,0,32,INT32,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,CellSampleLine,单体电压采样状态,34,0,32,UINT32,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,NtcSampleLine,NTC采样状态,36,0,32,UINT32,null,0,0,0,0
+BMU Samp Data,BMU采样数据,BMU Samp Data,BMU采样数据,PackBlaState,Pack 单体均衡状态,38,0,32,UINT32,null,0,0,0,0

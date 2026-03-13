@@ -1,0 +1,15 @@
+class1,一级菜单,class2,二级菜单,Name,参数名称,Address,Start bit,Bit length,Data type,Unit,Offset,Base,Max,Min
+Record,运行记录,Record,运行记录,Running Time,运行时间,0,0,32,UINT32,h,0,0,0,0
+Record,运行记录,Record,运行记录,Discharge Time,放电时间,2,0,32,UINT32,h,0,0,0,0
+Record,运行记录,Record,运行记录,Battery Capacity,电池剩余电量,4,0,32,INT32,AH,0,0,0,0
+Record,运行记录,Record,运行记录,Full Capacity,电池充满电量,6,0,32,INT32,AH,0,0,0,0
+Record,运行记录,Record,运行记录,SOC,电量剩余百分比,8,0,16,UINT16,%,0,0,0,0
+Record,运行记录,Record,运行记录,Circle Number,循环次数,9,0,16,UINT16,0.1,0,0,0,0
+Record,运行记录,Record,运行记录,Life Calibrate Circle Number,寿命校准循环次数,10,0,16,UINT16,null,0,0,0,0
+Record,运行记录,Record,运行记录,BatteryLockState,电池锁状态,11,0,16,UINT16,null,0,0,0,0
+Record,运行记录,Record,运行记录,SOH,预留,12,0,16,UINT16,null,0,0,0,0
+Record,运行记录,Record,运行记录,PcsProtocolSelection,预留,13,0,16,UINT16,null,0,0,0,0
+Record,运行记录,Record,运行记录,TotalDischargeCapacity,预留,14,0,32,UINT32,null,0,0,0,0
+Record,运行记录,Record,运行记录,TotalChargeCapacity,预留,16,0,32,UINT32,null,0,0,0,0
+Record,运行记录,Record,运行记录,PackNumber,预留,18,0,16,UINT16,null,0,0,0,0
+Record,运行记录,Record,运行记录,rsvd,预留,19,0,16,UINT16,null,0,0,0,0

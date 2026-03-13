@@ -1,0 +1,23 @@
+class1,一级菜单,class2,二级菜单,Name,参数名称,Address,Start bit,Bit length,Data type,Unit,Offset,Base,Max,Min
+DeviceInfo,设备信息,DeviceInfo,设备信息,CFE,固定,0,0,16,UINT16,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,ManufactureData,出厂日期,1,0,16,UINT16,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,Manufacture,制造商.固定,2,0,32,UINT32,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,SerialNumber,设备SN码,4,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,DeviceName,设备名称.固定,8,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,IpPort,预留,12,0,32,UINT32,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,IpAddr0,预留,14,0,8,UINT8,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,IpAddr1,预留,14,8,8,UINT8,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,IpAddr2,预留,15,0,8,UINT8,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,IpAddr3,预留,15,8,8,UINT8,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag1,预留,16,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag2,预留,20,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag3,预留,24,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag4,预留,28,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag5,预留,32,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag6,预留,36,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag7,预留,40,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag8,预留,44,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag9,预留,48,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag10,预留,52,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,StatuSFlag11,预留,56,0,64,UINT64,null,0,0,0,0
+DeviceInfo,设备信息,DeviceInfo,设备信息,Random,预留,60,0,32,UINT32,null,0,0,0,0
