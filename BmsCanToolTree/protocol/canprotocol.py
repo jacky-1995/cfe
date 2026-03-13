@@ -2297,43 +2297,44 @@ class Protocol(aprotocol.Protocol):
     def _read_summarized_information_0_50_paraser(self, buf: bytes, *args):
         sn, buf = self._cmd_parasing_read_holding(buf)
         dic = args[0]
-        if not sn in dic:
+        if sn not in dic:
             dic[sn] = {}
+        sn_dic = dic[sn]
         pos = 0
         # 1. 读取SN（序号1）
         pos = self._read_int64(buf,
                                pos,
-                               dic,
+                               sn_dic,
                                PDUID.SUMMARIZED_INFORMATION_SN_1,
                                signed=False)
         pos = self._read_int64(buf,
                                pos,
-                               dic,
+                               sn_dic,
                                PDUID.SUMMARIZED_INFORMATION_HW_2,
                                signed=False)
         pos = self._read_int64(buf,
                                pos,
-                               dic,
+                               sn_dic,
                                PDUID.SUMMARIZED_INFORMATION_SW_3,
                                signed=False)
         pos = self._read_int64(buf,
                                pos,
-                               dic,
+                               sn_dic,
                                PDUID.SUMMARIZED_INFORMATION_SYSRUNTIME_4,
                                signed=False)
         pos = self._read_int64(buf,
                                pos,
-                               dic,
+                               sn_dic,
                                PDUID.SUMMARIZED_INFORMATION_DEVADDR_5,
                                signed=False)
         pos = self._read_int64(buf,
                                pos,
-                               dic,
+                               sn_dic,
                                PDUID.SUMMARIZED_INFORMATION_WORKMODE_6,
                                signed=False)
         pos = self._read_int64(buf,
                                pos,
-                               dic,
+                               sn_dic,
                                PDUID.SUMMARIZED_INFORMATION_BMSSTATE_7,
                                signed=False)
         return True
