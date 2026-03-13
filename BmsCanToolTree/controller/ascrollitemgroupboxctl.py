@@ -27,7 +27,7 @@ class AScrollItemGroupBox(QGroupBox, Ui_ScrollGroupBox):
 
     def update_ui(self):
         for id in self._item_box.id_list:
-            print(f"当前id: {id}, 类型: {type(id)}, name: {id.name}")
+            # print(f"当前id: {id}, 类型: {type(id)}, name: {id.name}")
             # print(f"PDUID.{id.name}")
             self._item_box.update_ui(id, self._processor.pdu_get(id))
 

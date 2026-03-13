@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QCoreApplication, Qt, QAbstractTableModel, QModelIndex
 from typing import Optional, List, Union, Any, Iterable, Dict
 from bean.tableinfo import TableInfo, CTYPE
-from controller import ascrolltablegroupboxctl
 
 
 
@@ -275,18 +274,14 @@ class _TableModel(QAbstractTableModel):
 class TableGroupBox(QGroupBox):
     """A simple group box containing a table view backed by a model."""
 
-    def __init__(self, headers: list[str] | TableInfo, rows: list[list] | None = None, edit_columns: Union[Iterable[int], slice, None] = [0,2]):
+    def __init__(self, info:TableInfo | TableInfo, rows: list[list] | None = None, edit_columns: Union[Iterable[int], slice, None] = [0,2]):
         super().__init__()
-        if isinstance(headers, TableInfo):
-            info = headers
-            self._headers = info.headers
-            self._rows = info.rows or []
-            self._types = info.types
-        else:
-            self._headers = headers
-            self._rows = rows or []
-            self._types = []
-        
+        self._headers = info.headers
+        self._rows = info.rows or []
+        self._items = info.items
+        self.device_name = info.device_name
+        self._widget_dic: Dict[Any] = {}
+        self._items_list: Dict[Any] = {}
         self._headers = list(self._headers)
 
         if edit_columns is None:
@@ -314,7 +309,7 @@ class TableGroupBox(QGroupBox):
                 tr[self._value_col_index] = None
             self._template_rows.append(tr)
         
-        self._model = _TableModel(self._headers, self._rows, self._types)
+        self._model = _TableModel(self._headers, self._rows)
         self._setup_ui()
 
     def _setup_ui(self):
@@ -329,6 +324,7 @@ class TableGroupBox(QGroupBox):
             self.update_data(self._rows)
         self._table.setEditTriggers(QTableView.NoEditTriggers)
         self._table.doubleClicked.connect(self._edit_row)
+        self._create_widget()
 
     def retranslate_ui(self):
         self._model._headers = [QCoreApplication.translate("object", h, None)
@@ -342,6 +338,14 @@ class TableGroupBox(QGroupBox):
             self.setStyleSheet('QGroupBox{border:none}')
         self.setTitle(QCoreApplication.translate("object", title, None))
 
+    def _create_widget(self):
+        self._items_list = self._items
+
+
+    def get_items(self) -> Optional[Any]:
+        return self._items
+    
+    
     def update_data(self, rows: list[list]):
         if not self._rows:
             if rows == [] and self._template_rows:
@@ -425,79 +429,6 @@ class MockProcessor:
         return Info()
 
 
-class GeneralTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
-    def __init__(self, processor, device_names, parent=None):
-        self.device_names = device_names
-        self._widget_dic: Dict[Any] = {}
-        self._items_dic: Dict[Any] = {}
-
-        super().__init__(processor)
-
-        if parent is not None:
-            self.setParent(parent)
-
-    def setup_ui(self):
-        super().setup_ui()
-        self.setStyleSheet('QGroupBox{background:transparent}')
-        self._create_widget()
-        self.retranslate_ui()
-
-    def _create_widget(self):
-        # 【修复】兼容 device_names 为列表的情况，默认取第一个设备初始化
-        target_device = self.device_names[0] if isinstance(self.device_names, list) else self.device_names
-        
-        info = self._processor.get_summarized_information_table_data(target_device)
-        # 【修复】对象属性访问，而非字典访问
-        headers = info.headers
-        rows = info.rows
-        items = info.items
-        
-        table_info = TableInfo(headers=headers, rows=rows)
-        self._table_box = TableGroupBox(table_info, edit_columns=[0, 2])
-        self._table_box.setTitle(QCoreApplication.translate("object", u"综合信息", None))
-        self.verticalLayout_2.addWidget(self._table_box)
-
-        # 注册到字典
-        self._add_widget_to_dic(
-            widget_id=target_device,
-            widget=self._table_box,
-            items=items,
-        )
-
-    def _add_widget_to_dic(self, widget_id: Any, widget: Any, items: Any):
-        self._widget_dic[widget_id] = widget
-        self._items_dic[widget_id] = items
-
-    def get_widget(self, widget_id: Any) -> Optional[Any]:
-        if widget_id in self._widget_dic:
-            return self._widget_dic[widget_id]
-        return None
-
-    def poll_and_update_ui(self):
-        print("poll_and_update_ui 执行更新...")
-        if not self._processor.stop_poll:
-            # 获取最新数据
-            if isinstance(self.device_names, str):
-                info = self._processor.get_summarized_information_table_data(self.device_names)
-                rows = info.rows
-            else:
-                all_rows = []
-                for dev in self.device_names:
-                    info = self._processor.get_summarized_information_table_data(dev)
-                    all_rows.extend(info.rows)
-                rows = all_rows
-
-            # 【修复】缩进与逻辑修正
-            target_device = self.device_names[0] if isinstance(self.device_names, list) else self.device_names
-            table_box = self.get_widget(target_device)
-            if table_box:
-                table_box.update_data(rows)
-
-    def retranslate_ui(self):
-        try:
-            super().retranslate_ui()
-        except Exception:
-            pass
 
 
 # ================= 测试入口 =================

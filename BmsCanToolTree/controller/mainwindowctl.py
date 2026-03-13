@@ -12,7 +12,7 @@ from controller import (
     remotecontroldialogctl, resultdialogctl, flowgroupboxctl, alarmdialogctl,hmisetdialogctl,
     protectsetdialogctl, specificsetdialogctl, othersetdialogctl, bmsinfogroupboxctl, txrxstatusframectl,
     admindialogctl, superadmindialogctl, calibrationdialogctl, parallelgroupboxctl, lbmsbcugroupboxctl,
-    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl,tablegroupboxctl)
+    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl,generaltableinfogroupboxctl)
 from util import trans
 from view.Ui_mainwindow import *
 import qtawesome as qta
@@ -366,7 +366,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         ``generaltableinfogroupboxctl``. This class already inherits from the
         scrolling container base and handles processor polling.
         """
-        return tablegroupboxctl.GeneralTableInfoGroupBox(
+        return generaltableinfogroupboxctl.GeneralTableInfoGroupBox(
             self._processor, device_names)
 
     def setup_multi_level_tree(self):

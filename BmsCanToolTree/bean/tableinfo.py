@@ -17,14 +17,21 @@ class TableInfo:
     lists (each same length as headers).  ``types`` is an optional list
     of ``CTYPE`` values used when rendering cells; if omitted, Python
     types are inspected automatically.
+    ``items``: optional custom items list, can be any iterable type.
     """
     def __init__(self,
-                 headers: list[str] | None =[u"Name", u"Address", u"Value", u"Unit", u"Max", u"Min"],
+                 headers: list[str] | None = None,
                  rows: list[list] | None = None,
-                 types: list[CTYPE] = [CTYPE.TEXT,CTYPE.INT, CTYPE.FLOAT, CTYPE.TEXT, CTYPE.FLOAT, CTYPE.FLOAT]):
-        self._headers = headers
+                 types: list[CTYPE] | None = None,
+                 items: list | None = None):  # 通用 items，不限类型
+        
+        # 修复 Python 可变默认参数坑（必须改）
+        self._headers = headers or [u"Name", u"Address", u"Value", u"Unit", u"Max", u"Min"]
         self._rows = rows or []
-        self._types = types or []
+        self._types = types or [CTYPE.TEXT, CTYPE.INT, CTYPE.FLOAT, CTYPE.TEXT, CTYPE.FLOAT, CTYPE.FLOAT]
+        
+        # ✅ 新增：支持传入任意 items，直接赋值存储
+        self._items = items or []
 
     @property
     def headers(self) -> list[str]:
@@ -38,8 +45,11 @@ class TableInfo:
     def types(self) -> list[CTYPE]:
         return self._types
 
-    def add_row(self, row: list):
-        self._rows.append(row)
+    # ✅ 新增 items 属性，外部可直接获取
+    @property
+    def items(self) -> list:
+        return self._items
 
     def clear(self):
         self._rows.clear()
+        self._items.clear()

@@ -55,6 +55,7 @@ class TableData:
     headers: List[str]
     rows: List[List[Any]]
     items: List[Any]
+    device_name:str
 
 class Processor(ainverterprocessor.Processor):
 
@@ -591,7 +592,7 @@ class Processor(ainverterprocessor.Processor):
     # ------------------------------------------------------------------
     # helper for new table widget requirement
     @classmethod
-    def make_table_from_items(cls, processor, items, include_pos: bool = True, max_rows: int = 0):
+    def make_table_from_items(cls, processor, items,device_name, include_pos: bool = True, max_rows: int = 0):
         '''Produce ``(headers, rows)`` from a sequence of ``ItemInfo``.
 
         ``processor`` is used to read values via ``pdu_get``; callers
@@ -641,7 +642,7 @@ class Processor(ainverterprocessor.Processor):
             # count += 1
             # if count >= max_rows:
             #     break
-        return TableData(headers=headers, rows=rows, items=items)
+        return TableData(headers=headers, rows=rows, items=items ,device_name=device_name)
 
     def get_test_table_data(self, machine_type: str = cfg.get_device_name()):
         '''return: (headers, rows) derived from a few real-base items.'''
@@ -684,7 +685,7 @@ class Processor(ainverterprocessor.Processor):
         items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_SYSRUNTIME_4, u"SysRunTime", unit=UNIT_V))
         items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_DEVADDR_5, u"DevAddr", unit=UNIT_V))
         items = self.random_select_items(items, 3)
-        info = Processor.make_table_from_items(self, items)
+        info = Processor.make_table_from_items(self, items,machine_type)
         return info
     
     def get_power_flow_info(self):
