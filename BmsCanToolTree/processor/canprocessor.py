@@ -5,14 +5,14 @@ from handler import acmdhandler, timehandler
 from protocol.canprotocol import Protocol, PDUID, find_pduid_pos
 from bean.iteminfo import DEF_VAL_TEXT, ItemInfo, VTYPE, DEF_BUTTON_TEXT,DATETIME_F_HH_MM,DEF_BUTTON_TEXT_RESTORE
 from bean.alarminfo import ID_DEV_FAULT_START, ID_DEV_WARNING_START, REV_ALARM_NUM, ID_DEV_HBMS_FAULT_START,ID_DEV_BDC_FAULT_START, Alarm, ALARM_TYPE
-from bean.tableinfo import TableInfo, CTYPE
 from handler import confighandler as cfg
 from util import trans
 from bidict import bidict
 from bean.unit import *
 from controller import baseinfogroupboxctl
 from enum import Enum
-from bean.tableinfo import TableInfo, CTYPE
+from dataclasses import dataclass
+from typing import List, Any
 
 
 
@@ -49,6 +49,12 @@ def extract_trailing_numbers(input_data):
     
     return match.group(1) if match else None
 
+
+@dataclass
+class TableData:
+    headers: List[str]
+    rows: List[List[Any]]
+    items: List[Any]
 
 class Processor(ainverterprocessor.Processor):
 
@@ -635,8 +641,7 @@ class Processor(ainverterprocessor.Processor):
             # count += 1
             # if count >= max_rows:
             #     break
-
-        return headers, rows
+        return TableData(headers=headers, rows=rows, items=items)
 
     def get_test_table_data(self, machine_type: str = cfg.get_device_name()):
         '''return: (headers, rows) derived from a few real-base items.'''
@@ -678,21 +683,8 @@ class Processor(ainverterprocessor.Processor):
         items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_SW_3, u"SW", unit=UNIT_V, length=10))
         items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_SYSRUNTIME_4, u"SysRunTime", unit=UNIT_V))
         items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_DEVADDR_5, u"DevAddr", unit=UNIT_V))
-
-
-        # items.append(
-        #     ItemInfo(PDUID.PARM_BASE_MODULE_LOW_2_SAFETY, u"Certification", unit=UNIT_V))
-        # items.append(ItemInfo(PDUID.PARM_BASE_INV_SN_13_17, u"Serial Number", unit=UNIT_V, length=10))
-        # items.append(ItemInfo(PDUID.PARM_PT_SW_VER_84_86, u"Software Version", unit=UNIT_V))
-        # items.append(ItemInfo(PDUID.VIRTUAL_FW_VER, u"Firmware Version", unit=UNIT_V))
-        # items.append(ItemInfo(PDUID.REAL_BASE_ARM_FW_VER_400_403, u"Chip1 Software Version", unit=UNIT_V))
-        # items.append(ItemInfo(PDUID.REAL_BASE_AC_DSP_FW_VER_404_407, u"Chip2 Software Version", unit=UNIT_V))
-        # items.append(ItemInfo(PDUID.REAL_BASE_DC_DSP_FW_VER_408_411, u"Chip3 Software Version", unit=UNIT_V))
-        # items.append(ItemInfo(PDUID.REAL_BASE_CHIP4_VER_412_415, u"Chip4 Software Version", unit=UNIT_V))
-        # items.append(ItemInfo(PDUID.REAL_BASE_CHIP5_VER_416_419, u"Chip5 Software Version", unit=UNIT_V))
-        items = self.random_select_items(items, 4)
-        headers, rows = Processor.make_table_from_items(self, items)
-        info = TableInfo(headers=headers,rows=rows)
+        items = self.random_select_items(items, 3)
+        info = Processor.make_table_from_items(self, items)
         return info
     
     def get_power_flow_info(self):

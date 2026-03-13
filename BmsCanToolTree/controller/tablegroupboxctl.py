@@ -1,20 +1,23 @@
 import sys
 from PySide6.QtWidgets import (
-    QApplication, QGroupBox, QVBoxLayout, QTableView, QHeaderView,
+    QApplication, QWidget, QGroupBox, QVBoxLayout, QTableView, QHeaderView,
     QDialog, QFormLayout, QSpinBox, QDoubleSpinBox,
     QLineEdit, QDialogButtonBox
 )
 from PySide6.QtCore import QCoreApplication, Qt, QAbstractTableModel, QModelIndex
-from typing import Optional, List, Union, Any, Iterable
+from typing import Optional, List, Union, Any, Iterable, Dict
 from bean.tableinfo import TableInfo, CTYPE
+from controller import ascrolltablegroupboxctl
 
 
+
+
+# ================= 第一部分：TableGroupBox 控件实现 =================
 class RowEditDialog(QDialog):
     """A dialog that presents input fields for each column of a row,
         with dynamic range constraints if 'Max' and 'Min' columns exist.
     """
 
-    # --- 原有逻辑不变 ---
     def __init__(self, headers, row_data, types, edit_col_indices=None, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Edit Row")
@@ -136,10 +139,9 @@ class RowEditDialog(QDialog):
 
 
 class _TableModel(QAbstractTableModel):
-    # --- 原有逻辑不变 ---
     def __init__(self, headers, rows=None, types=None, parent=None):
         super().__init__(parent)
-        self._headers = list(headers)  # 额外确保是列表（不改变逻辑，仅加固）
+        self._headers = list(headers)
         self._rows = [list(r) for r in (rows or [])]
         self._types = list(types or [])
 
@@ -197,14 +199,9 @@ class _TableModel(QAbstractTableModel):
     def update_row(self, new_data, row_indices=None, col_indices=[2]):
         if row_indices is None:
             row_indices = list(range(self.rowCount()))
-        """
-        更新所有行的第二列数据。
-        :param new_second_col_values: 列表，长度等于行数，每个元素是对应行第二列的新值。
-        """
         row_count = self.rowCount()
         if len(new_data) != row_count:
             raise ValueError(f"新数据长度 {len(new_data)} 与行数 {row_count} 不匹配")
-        # 复用已有的 update_specific_columns 方法，列索引固定为 1（第二列）
         self.update_specific_columns(
             row_indices=row_indices,
             col_indices=col_indices,
@@ -280,7 +277,6 @@ class TableGroupBox(QGroupBox):
 
     def __init__(self, headers: list[str] | TableInfo, rows: list[list] | None = None, edit_columns: Union[Iterable[int], slice, None] = [0,2]):
         super().__init__()
-        # --- 原有逻辑不变，仅增加1行确保 self._headers 是列表 ---
         if isinstance(headers, TableInfo):
             info = headers
             self._headers = info.headers
@@ -291,10 +287,8 @@ class TableGroupBox(QGroupBox):
             self._rows = rows or []
             self._types = []
         
-        # 修复核心：强制确保 self._headers 是列表（避免非可迭代类型）
-        self._headers = list(self._headers)  # 不改变逻辑，仅加固类型
+        self._headers = list(self._headers)
 
-        # 处理 edit_columns 参数
         if edit_columns is None:
             self._edit_columns = list(range(len(self._headers)))
         elif isinstance(edit_columns, slice):
@@ -303,10 +297,9 @@ class TableGroupBox(QGroupBox):
         else:
             self._edit_columns = list(edit_columns)
         
-        # 构建模板行
         self._value_col_index = None
         self._template_rows = []
-        for i, h in enumerate(self._headers):  # 现在 self._headers 必是列表，可迭代
+        for i, h in enumerate(self._headers):
             if 'value' in h.lower():
                 self._value_col_index = i
                 break
@@ -324,7 +317,6 @@ class TableGroupBox(QGroupBox):
         self._model = _TableModel(self._headers, self._rows, self._types)
         self._setup_ui()
 
-    # --- 以下原有逻辑完全不变 ---
     def _setup_ui(self):
         layout = QVBoxLayout(self)
         self._table = QTableView(self)
@@ -351,14 +343,7 @@ class TableGroupBox(QGroupBox):
         self.setTitle(QCoreApplication.translate("object", title, None))
 
     def update_data(self, rows: list[list]):
-        """
-        更新表格数据。
-        若当前无数据（self._rows 为空），则调用 update_rows 完全重置模型；
-        否则，假定 rows 为二维列表，提取每行的第二列（索引 1）数据，
-        调用 update_row 进行逐行更新。
-        """
-        if not self._rows:          # 当前没有数据，直接重置
-            # 保持原有模板行逻辑（如果有）
+        if not self._rows:
             if rows == [] and self._template_rows:
                 rows_to_use = [list(r) for r in self._template_rows]
             else:
@@ -366,12 +351,8 @@ class TableGroupBox(QGroupBox):
             self._rows = rows_to_use
             self._model.update_rows(rows_to_use)
         else:
-            # 已有数据，仅更新第二列
-            # 提取传入 rows 中每一行的第二列数据（假设索引 1 为第二列）
             second_col_values = [row[1] for row in rows]
-            # 调用模型的 update_row 方法，传入新数据
             self._model.update_row(second_col_values)
-            # 同时更新内部数据存储 self._rows 的第二列
             for i, val in enumerate(second_col_values):
                 if i < len(self._rows):
                     self._rows[i][1] = val
@@ -429,23 +410,120 @@ class TableGroupBox(QGroupBox):
             self._rows[row] = dialog.get_data()
             self.update_data(self._rows)
 
+# ================= 第二部分：GeneralTableInfoGroupBox 控制器 =================
+class MockProcessor:
+    stop_poll = False
 
+    def pdu_set(self, id):
+        return True
+
+    def get_summarized_information_table_data(self, name):
+        class Info:
+            rows = [[f"{name}_索引", f"{name}_数据1", f"{name}_数据2"]]
+            headers = ["列1", "列2", "列3"]
+            items = []  # 补充 items 属性
+        return Info()
+
+
+class GeneralTableInfoGroupBox(ascrolltablegroupboxctl.AScrollTableGroupBox):
+    def __init__(self, processor, device_names, parent=None):
+        self.device_names = device_names
+        self._widget_dic: Dict[Any] = {}
+        self._items_dic: Dict[Any] = {}
+
+        super().__init__(processor)
+
+        if parent is not None:
+            self.setParent(parent)
+
+    def setup_ui(self):
+        super().setup_ui()
+        self.setStyleSheet('QGroupBox{background:transparent}')
+        self._create_widget()
+        self.retranslate_ui()
+
+    def _create_widget(self):
+        # 【修复】兼容 device_names 为列表的情况，默认取第一个设备初始化
+        target_device = self.device_names[0] if isinstance(self.device_names, list) else self.device_names
+        
+        info = self._processor.get_summarized_information_table_data(target_device)
+        # 【修复】对象属性访问，而非字典访问
+        headers = info.headers
+        rows = info.rows
+        items = info.items
+        
+        table_info = TableInfo(headers=headers, rows=rows)
+        self._table_box = TableGroupBox(table_info, edit_columns=[0, 2])
+        self._table_box.setTitle(QCoreApplication.translate("object", u"综合信息", None))
+        self.verticalLayout_2.addWidget(self._table_box)
+
+        # 注册到字典
+        self._add_widget_to_dic(
+            widget_id=target_device,
+            widget=self._table_box,
+            items=items,
+        )
+
+    def _add_widget_to_dic(self, widget_id: Any, widget: Any, items: Any):
+        self._widget_dic[widget_id] = widget
+        self._items_dic[widget_id] = items
+
+    def get_widget(self, widget_id: Any) -> Optional[Any]:
+        if widget_id in self._widget_dic:
+            return self._widget_dic[widget_id]
+        return None
+
+    def poll_and_update_ui(self):
+        print("poll_and_update_ui 执行更新...")
+        if not self._processor.stop_poll:
+            # 获取最新数据
+            if isinstance(self.device_names, str):
+                info = self._processor.get_summarized_information_table_data(self.device_names)
+                rows = info.rows
+            else:
+                all_rows = []
+                for dev in self.device_names:
+                    info = self._processor.get_summarized_information_table_data(dev)
+                    all_rows.extend(info.rows)
+                rows = all_rows
+
+            # 【修复】缩进与逻辑修正
+            target_device = self.device_names[0] if isinstance(self.device_names, list) else self.device_names
+            table_box = self.get_widget(target_device)
+            if table_box:
+                table_box.update_data(rows)
+
+    def retranslate_ui(self):
+        try:
+            super().retranslate_ui()
+        except Exception:
+            pass
+
+
+# ================= 测试入口 =================
 if __name__ == "__main__":
     import random
     app = QApplication(sys.argv)
     
-    headers = ["Index", "Random Int", "Random Float"]
-    rows = [[i, random.randint(0, 100), random.random()*100] for i in range(5)]
-    info = TableInfo(headers=headers, rows=rows, types=[CTYPE.INT, CTYPE.INT, CTYPE.FLOAT])
-    
-    widget = TableGroupBox(info, edit_columns=[1, 2])
-    widget.setTitle("Demo Table (Index column is disabled)")
-    widget.resize(600, 300)
-    widget.show()
+    # 测试 1: 单独测试 TableGroupBox
+    # headers = ["Index", "Random Int", "Random Float"]
+    # rows = [[i, random.randint(0, 100), random.random()*100] for i in range(5)]
+    # info = TableInfo(headers=headers, rows=rows, types=[CTYPE.INT, CTYPE.INT, CTYPE.FLOAT])
+    # widget = TableGroupBox(info, edit_columns=[1, 2])
+    # widget.setTitle("Demo Table")
+    # widget.resize(600, 300)
+    # widget.show()
 
-    widget.update_specific_columns(0, 1, [999])
-    widget.update_specific_columns([1,2], 2, [10, 20])
-    widget.update_specific_columns(3, [1,2], [888, 30])
-    widget.update_specific_columns([0,1], [1,2], [[777, 40], [666, 50]])
+    # 测试 2: 使用通用实现测试 GeneralTableInfoGroupBox
+    # 旧的本地定义会在运行时抛出错误，因此这里直接调用模块中的
+    # 正确版本。
+    # from controller import generaltableinfogroupboxctl
+
+    processor = MockProcessor()
+    gui = GeneralTableInfoGroupBox(processor, ["设备1", "设备2"])
+    gui.resize(600, 400)
+    gui.show()
+    # 手动调用一次更新测试
+    gui.poll_and_update_ui()
 
     sys.exit(app.exec())

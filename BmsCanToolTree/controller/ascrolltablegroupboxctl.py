@@ -1,8 +1,8 @@
+from __future__ import annotations
 import sys
 from PySide6.QtWidgets import QGroupBox
 from PySide6.QtCore import Signal
 from view.Ui_scrollgroupbox import *
-from controller.tablegroupboxctl import TableGroupBox
 
 
 class AScrollTableGroupBox(QGroupBox, Ui_ScrollGroupBox):
@@ -36,6 +36,7 @@ class AScrollTableGroupBox(QGroupBox, Ui_ScrollGroupBox):
         pass
 
     def update_ui(self):
+        print("更新")
         """Fetch fresh table data from processor and update widget.
 
         The default implementation looks for a ``get_test_table_data``

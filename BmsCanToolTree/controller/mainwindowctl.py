@@ -12,8 +12,7 @@ from controller import (
     remotecontroldialogctl, resultdialogctl, flowgroupboxctl, alarmdialogctl,hmisetdialogctl,
     protectsetdialogctl, specificsetdialogctl, othersetdialogctl, bmsinfogroupboxctl, txrxstatusframectl,
     admindialogctl, superadmindialogctl, calibrationdialogctl, parallelgroupboxctl, lbmsbcugroupboxctl,
-    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl,
-    summarizedinformationtableinfogroupboxctl,generaltableinfogroupboxctl)
+    bdcgroupboxctl ,connectdialogctl,combinesetdialogctl,chipdebugdialogctl,testtableinfogroupboxctl,tablegroupboxctl)
 from util import trans
 from view.Ui_mainwindow import *
 import qtawesome as qta
@@ -360,12 +359,15 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     
 
     def independent_level_tree(self,device_names):
-        self.general_info_box = generaltableinfogroupboxctl.GeneralTableInfoGroupBox(
+        """Create a leaf page for the multi‑level tree, backed by processor data.
+
+        The actual data fetching logic lives in
+        ``GeneralTableInfoGroupBox`` provided by
+        ``generaltableinfogroupboxctl``. This class already inherits from the
+        scrolling container base and handles processor polling.
+        """
+        return tablegroupboxctl.GeneralTableInfoGroupBox(
             self._processor, device_names)
-        general_info_box = generaltableinfogroupboxctl.GeneralTableInfoGroupBox(
-    self._processor, device_names)
-        return general_info_box
-        # self.treeWidget.addTab(general_info_box, device_names)
 
     def setup_multi_level_tree(self):
         tree_data_dict = {
@@ -390,21 +392,28 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             "故障计数": {}
         }
 
-        # 遍历第一层：创建父 Tab
+        # 如果当前处理器实现了 CAN 通用表格接口，则为每个节点创建
+        # ``GeneralTableInfoGroupBox``，使其具备与 `_setup_home_tab`
+        # 相同的“由 processor 提供数据 + 周期轮询更新”能力；
+        # 否则退回到空白 QWidget，仅保留层级结构。
+        has_general_api = hasattr(
+            self._processor, "get_summarized_information_table_data")
+
         for parent_name, children_dict in tree_data_dict.items():
-            # 1. 创建父级页面 Widget (这里用 QWidget 做演示，你可以替换成你自己的 GroupBox)
-            # 注意：如果父 Tab 不需要显示具体内容，只是作为分组，也可以放一个空的 QWidget
-            # parent_widget = QWidget() 
-            parent_widget = self.independent_level_tree(parent_name)
+            if has_general_api:
+                parent_widget = self.independent_level_tree(parent_name)
+            else:
+                parent_widget = QWidget()
             parent_index = self.treeWidget.addTab(parent_widget, parent_name)
 
-            for i, child_name in enumerate(children_dict.keys()):
-                
-                # child_widget = self.independent_level_tree(child_name)
-                # child_widget = self.independent_level_tree(parent_name)
-                child_widget = QWidget()
-                # 4. 关键步骤：添加子 Tab，指定 parent=parent_index
-                self.treeWidget.addTab(child_widget, child_name, parent=parent_index)
+            for child_name in children_dict.keys():
+                if has_general_api:
+                    child_widget = self.independent_level_tree(child_name)
+                else:
+                    child_widget = QWidget()
+                self.treeWidget.addTab(child_widget,
+                                       child_name,
+                                       parent=parent_index)
 
     def _setup_test_tab(self):
         # 构建测试信息 Tab 页
@@ -412,11 +421,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         test_info_box = testtableinfogroupboxctl.TestTableInfoGroupBox(self._processor)
         self.treeWidget.addTab(test_info_box, "基本信息")
     
-    def _setup_summarized_information_tab(self):
-        # 构建测试信息 Tab 页
-        self._summarized_information = summarizedinformationtableinfogroupboxctl.SummarizedInformationTableInfoGroupBox(self._processor)
-        test_info_box = summarizedinformationtableinfogroupboxctl.SummarizedInformationTableInfoGroupBox(self._processor)
-        self.treeWidget.addTab(test_info_box, "综合信息")
 
     def _add_bms_tab(self, id):
         item = bmsinfogroupboxctl.BmsInfoGroupBox(self._processor, id)
@@ -642,7 +646,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self._setup_home_tab()
         self.setup_multi_level_tree()
         # self._setup_test_tab()
-        # self._setup_summarized_information_tab()
         # self._setup_lbms_tab()
         # self._setup_bms_tab()
         # self._setup_parallel_tab()
