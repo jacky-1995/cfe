@@ -872,25 +872,25 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.retranslate_ui()
 
     def _on_action_start(self):
-        # try:
-        self._processor = processorfactory.get_processor()
-        self._processor.start()
-        self._is_running = True
-        self._thread = threading.Thread(target=self.run,
-                                        daemon=True,
-                                        name='main-window')
-        self._thread.start()
-        self.actionConnect.setDisabled(True)
-        self.menuDevices.setDisabled(True)
-        self.menuView.setDisabled(True)
-        self.actionStop.setVisible(True)
-        self.actionStart.setVisible(False)
-        # except Exception as e:
-        #     logging.exception(e)
-        #     resultdialogctl.show(False,
-        #                          message=QCoreApplication.translate(
-        #                              "object", u"Failed to open port {} .",
-        #                              None).format(cfg.get_serial_port()))
+        try:
+            self._processor = processorfactory.get_processor()
+            self._processor.start()
+            self._is_running = True
+            self._thread = threading.Thread(target=self.run,
+                                            daemon=True,
+                                            name='main-window')
+            self._thread.start()
+            self.actionConnect.setDisabled(True)
+            self.menuDevices.setDisabled(True)
+            self.menuView.setDisabled(True)
+            self.actionStop.setVisible(True)
+            self.actionStart.setVisible(False)
+        except Exception as e:
+            logging.exception(e)
+            resultdialogctl.show(False,
+                                 message=QCoreApplication.translate(
+                                     "object", u"Failed to open port {} .",
+                                     None).format(cfg.get_serial_port()))
 
     def _on_action_stop(self):
         try:

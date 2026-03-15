@@ -684,7 +684,9 @@ class Processor(ainverterprocessor.Processor):
         items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_SW_3, u"SW", unit=UNIT_V, length=10))
         items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_SYSRUNTIME_4, u"SysRunTime", unit=UNIT_V))
         items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_DEVADDR_5, u"DevAddr", unit=UNIT_V))
-        items = self.random_select_items(items, 3)
+        items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_WORKMODE_6, u"WorkMode", unit=UNIT_V))
+        items.append(ItemInfo(PDUID.SUMMARIZED_INFORMATION_BMSSTATE_7, u"BmsState", unit=UNIT_V))
+        items = self.random_select_items(items, 5)
         info = Processor.make_table_from_items(self, items,machine_type)
         return info
     
