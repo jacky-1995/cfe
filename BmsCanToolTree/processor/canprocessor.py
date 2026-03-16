@@ -2,11 +2,11 @@ import logging,re
 from bean.powerflow import BatIconStatus, Flow, IconStatus, FlowStatus
 from processor import ainverterprocessor
 from handler import acmdhandler, timehandler
-from protocol.canprotocol import Protocol, PDUID, find_pduid_pos
+from protocol.canprotocol import Protocol, PDUID, find_pduid_pos,extend_enum
 from bean.iteminfo import DEF_VAL_TEXT, ItemInfo, VTYPE, DEF_BUTTON_TEXT,DATETIME_F_HH_MM,DEF_BUTTON_TEXT_RESTORE
 from bean.alarminfo import ID_DEV_FAULT_START, ID_DEV_WARNING_START, REV_ALARM_NUM, ID_DEV_HBMS_FAULT_START,ID_DEV_BDC_FAULT_START, Alarm, ALARM_TYPE
 from handler import confighandler as cfg
-from util import trans
+from util import trans,file
 from bidict import bidict
 from bean.unit import *
 from controller import baseinfogroupboxctl
@@ -633,11 +633,12 @@ class Processor(ainverterprocessor.Processor):
                 #     disp = f"{disp} {it.unit}"
             addr = ''
             if include_pos:
-                try:
-                    pos = find_pduid_pos(it.id)
-                    addr = str(pos) if pos is not None else ''
-                except Exception:
-                    addr = ''
+                addr = it.address
+                # try:
+                #     pos = find_pduid_pos(it.id)
+                #     addr = str(pos) if pos is not None else ''
+                # except Exception:
+                #     addr = ''
             rows.append([it.label, addr, disp, it.unit, it.max_val, it.min_val])
             # count += 1
             # if count >= max_rows:
@@ -687,7 +688,65 @@ class Processor(ainverterprocessor.Processor):
         items = self.random_select_items(items, 3)
         info = Processor.make_table_from_items(self, items,machine_type)
         return info
-    
+
+    def get_summarized_information_table_data2(self, machine_type: str = cfg.get_device_name()):
+        parser = file.CanConfigTableFileParser(csv_file=r'D:\jacky\CFE\CanTest\ConfigTable\BMUSampData16s.csv')
+        data = parser._parse_csv()
+        data = self.random_select_items(data, 20)
+        items = []
+        # 1. 先收集所有需要生成的新名字
+        new_enum_names = []
+        parsed_entries = [] # 暂存解析好的数据
+
+        for entry in data:
+            try:
+                addr = int(entry.get('Address', 0))
+            except (ValueError, KeyError, TypeError):
+                continue
+
+            label = entry.get('参数名称', "Unknown")
+            name = entry.get('Name', 'Unknown')
+            
+            # 生成唯一的枚举名
+            enum_name = f"{name}_{addr}_{addr}"
+            
+            # 暂存数据
+            parsed_entries.append({
+                'addr': addr,
+                'label': label,
+                'name': name,
+                'enum_name': enum_name,
+                'entry': entry
+            })
+            new_enum_names.append(enum_name)
+
+        # 2. 一次性扩展枚举类（关键修改：只扩展一次）
+        ExtendedPDUID = extend_enum(PDUID, new_enum_names)
+
+        # 3. 利用扩展后的枚举类创建 ItemInfo
+        for info in parsed_entries:
+            entry = info['entry']
+            
+            # 处理单位
+            unit = entry.get('Unit', '')
+            if unit == 'null': unit = ''
+            
+            # 处理最值
+            try: max_val = float(entry['Max']) if entry.get('Max') else None
+            except: max_val = None
+            try: min_val = float(entry['Min']) if entry.get('Min') else None
+            except: min_val = None
+
+            # 关键修改：从新的枚举类中获取成员实例
+            pduid_member = ExtendedPDUID[info['enum_name']]
+            
+            # print(f"Success: {pduid_member.name} (Value: {pduid_member.value})")
+            item = ItemInfo(pduid_member, info['name'], unit=unit, max_val=max_val, min_val=min_val,address=info['addr'])
+            items.append(item)
+        
+        info = Processor.make_table_from_items(self, items,machine_type)
+        return info
+
     def get_power_flow_info(self):
         '''return: [ItemInfo]'''
         items = []

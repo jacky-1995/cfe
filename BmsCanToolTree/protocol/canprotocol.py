@@ -837,9 +837,23 @@ class PDUID(Enum):
     NULL = auto()
 
 
-# Precompile regex and build a PDUID -> pos lookup at import time to avoid
-# repeated parsing during runtime. This makes lookups O(1) and shifts the
-# work to module import (cheap compared to repeated per-call regex/loops).
+
+def extend_enum(existing_enum, new_member_names):
+    """
+    基于旧枚举创建一个包含新成员的新枚举类
+    """
+    members = {member.name: member.value for member in existing_enum}
+    next_value = max(members.values(), default=0) + 1
+    
+    # 确保 new_member_names 是列表（防止传入字符串被拆成字符）
+    if isinstance(new_member_names, str):
+        new_member_names = [new_member_names]
+
+    for name in new_member_names:
+        if name not in members:
+            members[name] = next_value
+            next_value += 1
+    return Enum(existing_enum.__name__, members)
 
 
 def find_pduid_pos(pduid):

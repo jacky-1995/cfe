@@ -40,7 +40,8 @@ class ItemInfo:
                  base: int = 10,
                  datetime_format=DEF_DATETIME_F,
                  button_text=None,
-                 is_dynamic=False):
+                 is_dynamic=False,
+                 address: str = ''):  # 新增 address 参数，默认空字符串
         self._id = id
         self._type = type
         self._label = label
@@ -57,6 +58,7 @@ class ItemInfo:
         self._datetime_format = datetime_format
         self._button_text = button_text
         self._is_dynamic = is_dynamic
+        self._address = address  # 初始化 address 属性
 
     @property
     def id(self):
@@ -138,3 +140,12 @@ class ItemInfo:
     def is_dynamic(self):
         '''item box only update dynamic item'''
         return self._is_dynamic
+
+    # 新增 address 的 getter 和 setter
+    @property
+    def address(self):
+        return self._address
+
+    @address.setter
+    def address(self, value: str):
+        self._address = value

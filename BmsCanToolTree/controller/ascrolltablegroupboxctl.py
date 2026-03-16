@@ -96,7 +96,6 @@ class AScrollTableGroupBox(QGroupBox, Ui_ScrollGroupBox):
                 except Exception:
                     disp = str(val)
             new_values.append(disp)
-        print(new_values)
         try:
             # 逐行更新 Value 列
             self._table_box.update_specific_columns(

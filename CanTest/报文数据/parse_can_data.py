@@ -182,7 +182,6 @@ class CANParser:
             raise CANParserError(f"CSV文件编码错误（期望{self.csv_encoding}）：{self.csv_file}")
         except Exception as e:
             raise CANParserError(f"读取CSV文件时发生错误: {e}")
-
         return params
 
     @staticmethod
