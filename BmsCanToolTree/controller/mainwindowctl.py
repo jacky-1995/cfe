@@ -102,7 +102,28 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
     #     else:
     #         sys.exit(0)
 
-    def closeEvent(self, event: QCloseEvent) -> None:
+
+    def closeEvent(self, event):
+        super(QMainWindow, self).closeEvent(event)
+        if self._restart_flag:
+            self._restart_flag = False
+        else:
+            reply = QMessageBox.question(
+                self,
+                '确认关闭',
+                '确定要关闭窗口吗？',
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No
+            )
+            
+            if reply == QMessageBox.Yes:
+                super(QMainWindow, self).closeEvent(event)
+                sys.exit(0)
+            else:
+                event.ignore()
+
+
+    def closeEvent2(self, event: QCloseEvent) -> None:
         reply = QMessageBox.question(
             self,
             '确认关闭',
@@ -238,8 +259,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         # if not cfg.is_admin_token():
         #     self.actionDebug.setVisible(False)
         #     self.actionChip_Debug.setVisible(False)
-        self.actionConnect.triggered.connect(
-            lambda: connectdialogctl.ConnectDialog().exec())
+        # self.actionConnect.triggered.connect(
+        #     lambda: connectdialogctl.ConnectDialog().exec())
+        self.actionConnect.triggered.connect(self._on_action_connect)
         self.actionExit.triggered.connect(self.close)
         self.actionStart.triggered.connect(self._on_action_start)
         self.actionStop.triggered.connect(self._on_action_stop)
@@ -872,25 +894,25 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         self.retranslate_ui()
 
     def _on_action_start(self):
-        # try:
-        self._processor = processorfactory.get_processor()
-        self._processor.start()
-        self._is_running = True
-        self._thread = threading.Thread(target=self.run,
-                                        daemon=True,
-                                        name='main-window')
-        self._thread.start()
-        self.actionConnect.setDisabled(True)
-        self.menuDevices.setDisabled(True)
-        self.menuView.setDisabled(True)
-        self.actionStop.setVisible(True)
-        self.actionStart.setVisible(False)
-        # except Exception as e:
-        #     logging.exception(e)
-        #     resultdialogctl.show(False,
-        #                          message=QCoreApplication.translate(
-        #                              "object", u"Failed to open port {} .",
-        #                              None).format(cfg.get_serial_port()))
+        try:
+            self._processor = processorfactory.get_processor()
+            self._processor.start()
+            self._is_running = True
+            self._thread = threading.Thread(target=self.run,
+                                            daemon=True,
+                                            name='main-window')
+            self._thread.start()
+            self.actionConnect.setDisabled(True)
+            self.menuDevices.setDisabled(True)
+            self.menuView.setDisabled(True)
+            self.actionStop.setVisible(True)
+            self.actionStart.setVisible(False)
+        except Exception as e:
+            logging.exception(e)
+            resultdialogctl.show(False,
+                                 message=QCoreApplication.translate(
+                                     "object", u"Failed to open port {} .",
+                                     None).format(cfg.get_serial_port()))
 
     def _on_action_stop(self):
         try:
@@ -913,6 +935,20 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
             logging.exception(e)
             resultdialogctl.show(False)
 
+    def _on_action_connect(self):
+        dialog = connectdialogctl.ConnectDialog(self)
+        
+        # 🔴 连接信号
+        dialog.connection_success_signal.connect(self._on_connection_success)
+        
+        dialog.exec()
+
+    def _on_connection_success(self):
+        self._restart_flag = True
+        self.close()
+        # sys.exit(0)
+        """ConnectDialog 保存成功后的回调槽函数"""
+        
     def _install_translator(self):
         app = QApplication.instance()
         self.translator = QtCore.QTranslator()

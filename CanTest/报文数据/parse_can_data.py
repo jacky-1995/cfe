@@ -286,8 +286,8 @@ def main():
 
     # 2. 初始化解析器（仅需传入文件路径，可选参数按需调整）
     parser = CANParser(
-        asc_file=r'D:\jacky\CFE\CanTest\电池报文\参数信息\can_20260313091815.asc',
-        csv_file=r'D:\jacky\CFE\CanTest\ConfigTable\Parameter.csv'
+        asc_file=r'D:\jacky\CFE\CanTest\电池报文\PACK信息\can_20260313092716.asc',
+        csv_file=r'D:\jacky\CFE\CanTest\ConfigTable\BMUSampData16s.csv'
     )
 
     try:

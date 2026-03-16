@@ -238,8 +238,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         # if not cfg.is_admin_token():
         #     self.actionDebug.setVisible(False)
         #     self.actionChip_Debug.setVisible(False)
-        self.actionConnect.triggered.connect(
-            lambda: connectdialogctl.ConnectDialog().exec())
+        self.actionConnect.triggered.connect(self._on_action_connect)
+        # self.actionConnect.triggered.connect(
+        #     lambda: connectdialogctl.ConnectDialog().exec())
         self.actionExit.triggered.connect(self.close)
         self.actionStart.triggered.connect(self._on_action_start)
         self.actionStop.triggered.connect(self._on_action_stop)
@@ -912,6 +913,19 @@ class MainWindow(QMainWindow, Ui_MainWindow, Observer):
         except Exception as e:
             logging.exception(e)
             resultdialogctl.show(False)
+
+    def _on_action_connect(self):
+        dialog = connectdialogctl.ConnectDialog(self)
+        
+        # 🔴 连接信号
+        dialog.connection_success_signal.connect(self._on_connection_success)
+        
+        dialog.exec()
+
+    def _on_connection_success(self):
+        print(11212)
+        """ConnectDialog 保存成功后的回调槽函数"""
+        self.close() # 这里的 self 就是 MainWindow，绝对不会是 None
 
     def _install_translator(self):
         app = QApplication.instance()

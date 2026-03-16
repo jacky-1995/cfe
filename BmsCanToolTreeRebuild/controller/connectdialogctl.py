@@ -4,16 +4,19 @@ from PySide6.QtWidgets import (
     QButtonGroup, QHBoxLayout, QWidget, QLabel,
     QVBoxLayout
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt,Signal
 from view.Ui_connectdialog import *
 from controller import resultdialogctl,serialgroupboxctl,devicegroupboxctl,cangroupboxctl
 from handler import confighandler as cfg
 
 
 class ConnectDialog(QDialog, Ui_ConnectDialog):
+    
+    # 🔴 定义一个信号
+    connection_success_signal = Signal()
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, parent=None):
+        super().__init__(parent)
         self.setupUi(self)
         # ========== 1. 优化布局结构：创建通信内容容器（核心修复点） ==========
         # 新建一个容器专门放RS485/CAN的内容组件，避免直接操作主布局
@@ -118,7 +121,8 @@ class ConnectDialog(QDialog, Ui_ConnectDialog):
     def _on_apply_click(self):
         cfg.set_communication_protocol(self.get_comm_type())
         if cfg.save():
-            self.close()
+            self.accept()
+            self.connection_success_signal.emit() # 🔴 发射信号
         else:
             resultdialogctl.show(False)
 
